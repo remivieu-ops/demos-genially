@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coffrets de Noël 2026 — Les Imbattables</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: jeu de fiches pour enfants, joyeux et clair, micro-training de 3 minutes
+   IDEA: un paquet de fiches questions-réponses en éventail, avec un cache rouge pour lire la réponse
+   PICTURE: l'éventail de 3 fiches en couverture, puis une grande fiche papier par page
+   COLOUR and TYPE: ciel de Noël bleu roi, fiches papier, accents rouge cache, or, vert sapin ; Baloo 2 + Nunito
+   LAYOUT: 5 pages navigables comme un Genially, une colonne sur mobile, scène centrée sur ordinateur */
+:root{color-scheme:light dark;--bg:light-dark(#1d47a8,#0c1a44);--paper:light-dark(#fffdf6,#1a2242);--ink:light-dark(#1c1f2b,#eef1fa);--mute:light-dark(#5a6072,#aab2cb);--line:light-dark(#e8e2d2,#2e3862);--red:#e2232f;--gold:#ffcf33;--tint:light-dark(#fdebec,#3a1c2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;
+background-image:radial-gradient(circle at 12% 18%,rgba(255,255,255,.5) 0 2px,transparent 3px),radial-gradient(circle at 78% 9%,rgba(255,255,255,.4) 0 2px,transparent 3px),radial-gradient(circle at 90% 62%,rgba(255,255,255,.35) 0 3px,transparent 4px),radial-gradient(circle at 6% 74%,rgba(255,255,255,.35) 0 2px,transparent 3px),radial-gradient(circle at 46% 4%,rgba(255,255,255,.3) 0 2px,transparent 3px)}
+button{font:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+h1,h2,.bf{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+.bar{display:flex;align-items:center;gap:12px;padding:12px max(4vw,14px);flex-wrap:wrap}
+.brand{font-family:"Baloo 2";font-weight:800;font-size:18px;margin-right:auto}
+.dots{display:flex;gap:6px}
+.dots button{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-weight:800;font-size:13px}
+.dots button.cur{background:var(--gold);color:#1c1f2b}
+.pill{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.15);border-radius:99px;padding:6px 14px;font-weight:800;white-space:nowrap}
+.pill svg{width:18px;height:18px}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:8px max(4vw,14px) 20px}
+.screen{width:100%;max-width:1100px}
+.nav{display:flex;align-items:center;justify-content:center;gap:14px;padding:0 0 18px}
+.arrow{min-width:48px;height:48px;border-radius:99px;background:#fff;color:#1d47a8;font-weight:800;padding:0 18px}
+.arrow[disabled]{opacity:.35;cursor:default}
+.pg{font-weight:800;opacity:.85;white-space:nowrap}
+/* couverture */
+.cover{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:center}
+.cover .kick{display:inline-block;background:var(--red);border-radius:99px;padding:4px 14px;font-weight:800;margin-bottom:14px}
+.cover h1{font-size:clamp(38px,6vw,64px);font-weight:800}
+.cover h1 span{display:block;color:var(--gold)}
+.cover p{font-size:17px;max-width:44ch;margin:14px 0 20px}
+.rules{display:grid;gap:8px;margin:0 0 22px;padding:0;list-style:none}
+.rules li{display:flex;gap:10px;align-items:center;font-weight:700}
+.rules b{flex:none;width:28px;height:28px;border-radius:50%;background:#fff;color:#1d47a8;display:grid;place-items:center;font-family:"Baloo 2"}
+.cta{background:var(--gold);color:#1c1f2b;font-weight:800;font-size:18px;border-radius:99px;padding:12px 26px;box-shadow:0 5px 0 #c99a00}
+.cta:active{transform:translateY(3px);box-shadow:0 2px 0 #c99a00}
+.fan{position:relative;height:clamp(300px,36vw,420px)}
+.fc{--w:clamp(150px,17vw,210px);position:absolute;left:50%;bottom:6%;width:var(--w);aspect-ratio:5/7;margin-left:calc(var(--w)/-2);transform-origin:50% 135%;transform:rotate(calc(var(--i)*16deg));border-radius:18px;background:var(--paper);color:var(--ink);border:7px solid var(--c);box-shadow:0 14px 30px rgba(0,0,20,.35);display:flex;flex-direction:column;padding:14px;text-align:left;transition:transform .25s}
+.fc:hover,.fc:focus-visible{transform:rotate(calc(var(--i)*16deg)) translateY(-18px)}
+.fc .n{width:52px;height:52px;border-radius:50%;background:var(--c);color:var(--k);display:grid;place-items:center;font:800 28px "Baloo 2"}
+.fc .t{margin-top:auto;font:800 clamp(17px,1.8vw,21px)/1.1 "Baloo 2"}
+.fc .d{font-size:13px;color:var(--mute);font-weight:700;margin-top:6px}
+/* fiche */
+.card{background:var(--paper);color:var(--ink);border-radius:26px;border:8px solid var(--c);box-shadow:0 18px 40px rgba(0,0,20,.35);overflow:hidden;animation:deal .45s ease}
+@keyframes deal{from{transform:translateY(24px) rotate(-2deg);opacity:0}to{transform:none;opacity:1}}
+.ch{background:var(--c);color:var(--k);padding:16px clamp(16px,3vw,28px);display:flex;align-items:center;gap:16px}
+.ch .n{flex:none;width:58px;height:58px;border-radius:50%;background:var(--paper);color:var(--ink);display:grid;place-items:center;font:800 30px "Baloo 2"}
+.ch h2{font-size:clamp(24px,3.2vw,34px);font-weight:800}
+.ch small{display:block;font-weight:800;font-size:14px;opacity:.9}
+.qs{list-style:none;margin:0;padding:6px clamp(14px,3vw,28px)}
+.q{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:16px 0;border-bottom:2px dashed var(--line)}
+.lvl{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:800;color:var(--lc)}
+.lvl .f{display:flex;gap:1px}.lvl svg{width:18px;height:18px;fill:var(--lc)}
+.qt{font-weight:800;font-size:17px;margin:0 0 8px}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;padding:0;list-style:none}
+.opts li{border:2px solid var(--line);border-radius:10px;padding:4px 10px;font-size:15px;font-weight:700}
+.opts li.ok{border-color:var(--red);background:var(--tint)}
+.ans{position:relative;border-radius:12px;padding:10px 14px;background:repeating-linear-gradient(-45deg,rgba(226,35,47,.16) 0 7px,rgba(29,71,168,.16) 7px 14px);overflow:hidden}
+.ans span{display:block;filter:blur(6px);color:var(--red);font-weight:700;user-select:none}
+.ans.on{background:var(--tint)}
+.ans.on span{filter:none;color:var(--ink);user-select:auto}
+.ans.on span::before{content:"Réponse : ";color:var(--red);font-weight:800}
+.ans.anim::after{content:"";position:absolute;inset:0;background:var(--red);mix-blend-mode:multiply;animation:sweep .7s ease forwards}
+@keyframes sweep{0%{transform:translateX(-100%);opacity:.9}55%{transform:none;opacity:.9}100%{transform:none;opacity:0}}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.b{min-height:44px;border-radius:99px;padding:8px 18px;font-weight:800;font-size:15px}
+.b.cache{background:var(--red);color:#fff}
+.b.ok{background:#1f9d55;color:#fff}
+.b.ko{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.res{font-weight:800;color:var(--mute)}
+.res.win{color:#1f9d55}
+.tip{display:flex;gap:12px;align-items:flex-start;margin:4px clamp(14px,3vw,28px) 20px;padding:12px 16px;border-radius:16px;background:light-dark(#fff4c7,#3a3418)}
+.tip b{flex:none;font-family:"Baloo 2";font-size:17px;color:light-dark(#9a6b00,var(--gold))}
+/* diplome */
+.dip{background:var(--paper);color:var(--ink);border-radius:26px;border:8px double var(--gold);padding:clamp(22px,4vw,44px);text-align:center;box-shadow:0 18px 40px rgba(0,0,20,.35);animation:deal .45s ease;max-width:760px;margin:0 auto}
+.dip .seal{width:96px;height:96px;margin:0 auto 10px}
+.dip h2{font-size:clamp(28px,4vw,40px);font-weight:800}
+.dip .score{font:800 clamp(52px,9vw,80px)/1 "Baloo 2";color:var(--red);margin:14px 0 4px}
+.dip .rank{font:800 22px "Baloo 2";margin:6px 0 16px}
+.rows{display:grid;gap:10px;text-align:left;margin:18px auto 22px;max-width:520px}
+.row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;font-weight:700;font-size:15px}
+.track{height:14px;border-radius:99px;background:var(--line);overflow:hidden}.track i{display:block;height:100%;background:var(--c);border-radius:99px}
+.row em{font-style:normal;white-space:nowrap}
+.dip .acts{justify-content:center}
+.note{text-align:center;font-size:13px;opacity:.8;padding:0 16px 14px}
+@media(max-width:760px){.cover{grid-template-columns:minmax(0,1fr);text-align:center}.cover p{margin-inline:auto}.rules{justify-items:center}.fan{height:300px;order:-1}.fc{--w:128px;transform:rotate(calc(var(--i)*13deg))}.fc:hover,.fc:focus-visible{transform:rotate(calc(var(--i)*13deg)) translateY(-14px)}}
+@media(max-width:600px){.brand{font-size:16px}.q{grid-template-columns:minmax(0,1fr);gap:6px}.lvl{flex-direction:row;gap:6px}.ch .n{width:46px;height:46px;font-size:24px}.row{grid-template-columns:minmax(0,1fr) auto}.row .track{grid-column:1/-1;grid-row:2}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="flake" viewBox="0 0 24 24"><path d="M11 1h2v5.2l2.6-1.5 1 1.7L13 8.5V11h2.5l2.1-3.6 1.7 1-1.5 2.6H23v2h-5.2l1.5 2.6-1.7 1-2.1-3.6H13v2.5l3.6 2.1-1 1.7-2.6-1.5V23h-2v-5.2l-2.6 1.5-1-1.7L11 15.5V13H8.5l-2.1 3.6-1.7-1 1.5-2.6H1v-2h5.2L4.7 8.4l1.7-1L8.5 11H11V8.5L7.4 6.4l1-1.7L11 6.2z"/></symbol></defs></svg>
+<header class="bar">
+  <span class="brand">Les Imbattables du comptoir</span>
+  <nav class="dots" id="dots" aria-label="Pages"></nav>
+  <span class="pill" aria-live="polite"><svg fill="#fff"><use href="#flake"/></svg><span id="pts">0</span> / 18 flocons</span>
+</header>
+<main><div class="screen" id="screen"></div></main>
+<div class="nav"><button class="arrow" id="prev" aria-label="Page précédente">←</button><span class="pg" id="pg">1 / 5</span><button class="arrow" id="next" aria-label="Page suivante">→</button></div>
+<p class="note">Micro-training tiré du module « Coffrets de Noël 2026 : bien les conseiller au comptoir ». Infos produits à faire valider par La Rosée avant diffusion.</p>
+<script>
+{
+const L={1:["Niveau 1","#1f9d55"],2:["Niveau 2","#f08a00"],3:["Niveau 3","#e2232f"]};
+const F=[
+{t:"Le coffret Sérum + Contour des yeux",s:"Fiche 1 · Peau qui tiraille, regard fatigué",c:"#2f8fe0",k:"#fff",
+q:[[1,"Vrai ou faux : le sérum désaltérant remplace la crème hydratante.",["Vrai","Faux"],1,"Faux. Le sérum s'applique juste avant la crème habituelle, qui vient fixer l'hydratation."],
+[2,"Combien de gouttes de sérum conseiller pour tout le visage ?",["1 goutte","2 à 3 gouttes","6 à 8 gouttes"],1,"2 à 3 gouttes sur tout le visage, puis la crème habituelle."],
+[3,"Une cliente porte des lentilles. Peut-elle utiliser le contour des yeux en stick ?",null,-1,"Oui. Il est testé sous contrôle ophtalmologique et convient aux porteurs de lentilles."]],
+tip:"Le stick se glisse du coin interne vers l'extérieur de l'œil, matin et soir, sur peau propre. Il atténue l'aspect des poches et des cernes."},
+{t:"Le coffret Crème mains + Baume SOS",s:"Fiche 2 · Mains sèches, lèvres gercées",c:"#1f9d55",k:"#fff",
+q:[[1,"Vrai ou faux : le savon surgras de 100 g est vendu en supplément.",["Vrai","Faux"],1,"Faux. Le savon surgras ultra-doux est offert dans le coffret. C'est un argument à mettre en avant."],
+[2,"Sur quelles zones conseiller le Baume SOS réparateur ?",["Uniquement les mains","Lèvres, coudes, ailes du nez","Le contour des yeux"],1,"Sur les zones rugueuses ou gercées : lèvres, coudes, ailes du nez. Il forme un film protecteur."],
+[3,"Citez les trois « sans » du Baume SOS.",null,-1,"Sans eau, sans conservateur, sans parfum. Selon la marque, il convient dès la naissance."]],
+tip:"La crème mains de 50 ml s'applique aussi souvent que nécessaire, surtout après chaque lavage. Elle hydrate et nourrit sans effet collant."},
+{t:"Au comptoir !",s:"Fiche 3 · Le bon coffret pour le bon client",c:"#ffcf33",k:"#1c1f2b",
+q:[[1,"« Ma compagne a la peau qui tiraille depuis qu'on a rallumé le chauffage, et elle a l'air fatiguée. » Quel coffret ?",["Coffret Sérum + Contour des yeux","Coffret Mains"],0,"Le coffret Sérum + Contour des yeux : il réhydrate la peau et défatigue le regard."],
+[2,"Une maman cherche un cadeau pour la nounou : « Chez nous, tout le monde a les mains et les lèvres gercées, même le bébé ! » Quel argument ?",null,-1,"Le coffret Mains, pour toute la famille : le baume convient dès la naissance selon la marque, et le savon est offert."],
+[3,"Quel argument commun aux deux coffrets rassure une cliente à la peau sensible ?",null,-1,"Ils sont testés sous contrôle dermatologique, avec des formules à 99 % ou 100 % d'origine naturelle."]],
+tip:"Partez toujours du besoin. Peau qui tiraille ou regard fatigué : coffret Sérum. Mains abîmées ou lèvres gercées : coffret Mains."}];
+const MAX=18,RK=[[0,"Lutin en formation","Relisez les fiches et retentez votre chance !"],[7,"Elfe du comptoir","Belle base : encore un tour et vous serez incollable."],[13,"Expert des coffrets","Vous êtes prêt(e) pour le rush de Noël."],[18,"Imbattable du comptoir !","Score parfait : vos clients sont entre de bonnes mains."]];
+let R={},S={},fresh=null;
+try{const d=JSON.parse(localStorage.getItem("imb26")||"{}");R=d.R||{};S=d.S||{}}catch(e){}
+const save=()=>{try{localStorage.setItem("imb26",JSON.stringify({R,S}))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fl=n=>Array.from({length:n},()=>'<svg aria-hidden="true"><use href="#flake"/></svg>').join("");
+const pts=i=>F[i].q.reduce((a,q,j)=>a+(S[i+"-"+j]?q[0]:0),0);
+const total=()=>F.reduce((a,_,i)=>a+pts(i),0);
+const done=i=>F[i].q.filter((_,j)=>(i+"-"+j) in S).length;
+const $=id=>document.getElementById(id);
+let page=0;
+function qHTML(i,j){const [lv,t,o,ok,a]=F[i].q[j],id=i+"-"+j,on=R[id],sc=S[id];
+let acts;
+if(!on)acts=`<button class="b cache" data-rev="${id}">Poser le cache rouge</button>`;
+else if(sc===undefined)acts=`<button class="b ok" data-ok="${id}">J'avais trouvé · +${lv}</button><button class="b ko" data-ko="${id}">Raté</button>`;
+else acts=sc?`<span class="res win">+${lv} flocon${lv>1?"s":""} gagné${lv>1?"s":""} !</span>`:`<span class="res">Pas grave, c'est retenu pour la prochaine fois.</span>`;
+return `<li class="q" id="q${id}" style="--lc:${L[lv][1]}"><div class="lvl"><span class="f">${fl(lv)}</span>${L[lv][0]}</div><div><p class="qt">${esc(t)}</p>${o?`<ul class="opts">${o.map((x,k)=>`<li class="${on&&k===ok?"ok":""}">${esc(x)}</li>`).join("")}</ul>`:""}<div class="ans${on?" on":""}${fresh===id?" anim":""}"><span${on?"":' aria-hidden="true"'}>${esc(a)}</span></div><div class="acts">${acts}</div></div></li>`}
+function cover(){return `<div class="cover"><div><span class="kick">Spécial Noël 2026</span><h1>Les coffrets La Rosée<span>en 9 questions</span></h1><p>Un micro-training de 3 minutes pour conseiller le bon coffret au bon client. Choisissez une fiche dans l'éventail ou lancez la partie.</p><ul class="rules"><li><b>1</b>Lisez la question et cherchez la réponse</li><li><b>2</b>Posez le cache rouge pour la découvrir</li><li><b>3</b>Comptez vos flocons : 1, 2 ou 3 selon le niveau</li></ul><button class="cta" data-go="1">Commencer la partie</button></div><div class="fan">${F.map((f,i)=>`<button class="fc" style="--c:${f.c};--k:${f.k};--i:${i-1}" data-go="${i+1}"><span class="n">${i+1}</span><span class="t">${esc(f.t)}</span><span class="d">${done(i)} / 3 questions · ${pts(i)} flocons</span></button>`).join("")}</div></div>`}
+function card(i){const f=F[i];return `<article class="card" style="--c:${f.c};--k:${f.k}"><header class="ch"><span class="n">${i+1}</span><div><small>${esc(f.s)}</small><h2>${esc(f.t)}</h2></div></header><ol class="qs">${f.q.map((_,j)=>qHTML(i,j)).join("")}</ol><aside class="tip"><b>Le sais-tu ?</b><span>${esc(f.tip)}</span></aside></article>`}
+function dip(){const t=total(),r=RK.filter(x=>t>=x[0]).pop();return `<section class="dip"><svg class="seal" viewBox="0 0 24 24" fill="#e2232f" aria-hidden="true"><use href="#flake"/></svg><h2>Diplôme des Imbattables</h2><p>Coffrets de Noël 2026 La Rosée</p><div class="score">${t} / ${MAX}</div><div class="rank">${r[1]}</div><p>${r[2]}</p><div class="rows">${F.map((f,i)=>`<div class="row" style="--c:${f.c}"><span>Fiche ${i+1}</span><span class="track"><i style="width:${pts(i)/6*100}%"></i></span><em>${pts(i)} / 6</em></div>`).join("")}</div><div class="acts"><button class="b cache" data-reset="1">Rejouer</button><button class="b ko" data-go="1">Revoir les fiches</button></div></section>`}
+function show(p,keep){page=Math.max(0,Math.min(4,p));
+$("screen").innerHTML=page===0?cover():page===4?dip():card(page-1);
+$("pg").textContent=(page+1)+" / 5";$("prev").disabled=page===0;$("next").disabled=page===4;
+$("dots").innerHTML=[0,1,2,3,4].map(k=>`<button class="${k===page?"cur":""}" data-go="${k}" aria-label="Page ${k+1}">${k+1}</button>`).join("");
+$("pts").textContent=total();const h=["accueil","fiche-1","fiche-2","fiche-3","diplome"][page];if(location.hash.slice(1)!==h)history.replaceState(null,"","#"+h);
+if(!keep)window.scrollTo({top:0})}
+function upd(id){const [i,j]=id.split("-").map(Number);$("q"+id).outerHTML=qHTML(i,j);fresh=null;$("pts").textContent=total();save()}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+if(d.go!==undefined)show(+d.go);
+else if(d.rev){R[d.rev]=1;fresh=d.rev;upd(d.rev);const n=document.querySelector("#q"+d.rev+" .b.ok");if(n)n.focus()}
+else if(d.ok){S[d.ok]=1;upd(d.ok)}
+else if(d.ko){S[d.ko]=0;upd(d.ko)}
+else if(d.reset){R={};S={};save();show(1)}});
+$("prev").onclick=()=>show(page-1);$("next").onclick=()=>show(page+1);
+document.addEventListener("keydown",e=>{if(e.key==="ArrowRight")show(page+1);if(e.key==="ArrowLeft")show(page-1)});
+const fromHash=()=>{const k=["accueil","fiche-1","fiche-2","fiche-3","diplome"].indexOf(location.hash.slice(1));show(k<0?0:k)};
+window.addEventListener("hashchange",fromHash);fromHash();
+}
+</script>
+</body></html>

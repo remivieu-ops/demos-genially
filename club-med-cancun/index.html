@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Explorez Club Med Cancún – Ted'Up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden}
+  body{font-family:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;color:#1E2A4A;background:#1E2A4A;-webkit-tap-highlight-color:transparent}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  button:focus-visible{outline:3px solid #FFCC00;outline-offset:2px}
+
+  .stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:14px}
+  .deck{position:relative;width:100%;max-width:1100px;height:100%;max-height:640px;border-radius:24px;overflow:hidden;background:#F5F0E8;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+  .screen{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s}
+  .screen.on{opacity:1;visibility:visible}
+
+  /* Cover */
+  .cover{background:#1E2A4A;color:#FFFFFF;display:flex;flex-direction:column;justify-content:center;padding:56px 64px;overflow:hidden}
+  .cover .waves{position:absolute;right:-80px;bottom:-60px;width:620px;opacity:.9;pointer-events:none;z-index:0}
+  .cover > *:not(.waves){position:relative;z-index:1}
+  .cover .demo-tag{position:absolute}
+  .kicker{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:#C9D0E0;font-weight:500}
+  .bar{width:64px;height:5px;background:#FFCC00;border-radius:3px;margin:18px 0 22px}
+  .cover h1{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:64px;line-height:1;letter-spacing:.01em}
+  .cover p{font-size:20px;font-weight:300;max-width:520px;margin-top:16px;line-height:1.4;color:#E6EAF2}
+  .cta{display:inline-flex;align-items:center;gap:10px;margin-top:34px;background:#FFCC00;color:#1E2A4A;font-weight:700;font-size:17px;padding:14px 26px;border-radius:40px;align-self:flex-start;transition:transform .2s}
+  .cta:hover{transform:translateY(-2px)}
+  .demo-tag{position:absolute;left:64px;bottom:26px;font-size:12px;color:#8E98B0}
+
+  /* Map screen */
+  .map-screen{display:grid;grid-template-columns:1fr 360px}
+  .map-wrap{position:relative;background:#BFE6E8}
+  .topbar{position:absolute;top:16px;left:18px;right:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:5}
+  .title-chip{background:#1E2A4A;color:#FFFFFF;border-radius:30px;padding:9px 16px;font-weight:600;font-size:14px;letter-spacing:.02em}
+  .toggle{display:flex;background:#FFFFFF;border-radius:30px;padding:4px;box-shadow:0 6px 18px rgba(30,42,74,.18)}
+  .toggle button{padding:8px 14px;border-radius:24px;font-weight:600;font-size:13.5px;color:#5B6275;transition:background .25s,color .25s}
+  .toggle button.active{background:#1E2A4A;color:#FFFFFF}
+  .toggle button.active.works{background:#B4442F}
+  svg.map{position:absolute;inset:0;width:100%;height:100%}
+  .zone{transition:fill .35s,opacity .35s}
+  .closed-overlay{opacity:0;transition:opacity .35s}
+  .mode-2027 .closed-overlay{opacity:1}
+  .legend{position:absolute;left:18px;bottom:14px;font-size:12px;color:#1E2A4A;background:rgba(255,255,255,.85);border-radius:10px;padding:7px 11px;z-index:5}
+  .legend b{font-weight:600}
+  .legend .l27{display:none}
+  .mode-2027 .legend .l27{display:inline}
+  .progress{position:absolute;right:18px;bottom:14px;background:#FFFFFF;border-radius:30px;padding:7px 14px;font-size:13px;font-weight:600;z-index:5;box-shadow:0 6px 18px rgba(30,42,74,.15)}
+  .progress span{color:#B4442F}
+
+  .hs{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:#FFCC00;color:#1E2A4A;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:21px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(30,42,74,.35);z-index:4;transition:transform .2s,background .3s}
+  .hs::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:3px solid #FFCC00;animation:pulse 1.8s infinite;opacity:.8}
+  .hs:hover{transform:translate(-50%,-50%) scale(1.08)}
+  .hs.seen{background:#1E2A4A;color:#FFFFFF}
+  .hs.seen::after{border-color:#1E2A4A;animation:none;opacity:0}
+  .hs .lbl{position:absolute;top:48px;left:50%;transform:translateX(-50%);white-space:nowrap;font-family:'Barlow',sans-serif;font-size:12.5px;font-weight:600;background:rgba(255,255,255,.92);color:#1E2A4A;padding:3px 8px;border-radius:8px}
+  .hs .state{position:absolute;top:-12px;right:-16px;font-family:'Barlow',sans-serif;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:2px 7px;border-radius:10px;color:#FFFFFF;display:none}
+  .mode-2027 .hs .state{display:block}
+  .hs .state.open{background:#2F7D5B}
+  .hs .state.closed{background:#B4442F}
+  @keyframes pulse{0%{transform:scale(.9);opacity:.85}70%{transform:scale(1.35);opacity:0}100%{opacity:0}}
+
+  /* Panel */
+  .panel{background:#FFFFFF;display:flex;flex-direction:column;padding:26px 26px 22px;border-left:1px solid #E9E1D3;overflow-y:auto}
+  .panel .ph{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8E6A00;font-weight:600}
+  .panel h2{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:30px;line-height:1.05;margin:6px 0 12px}
+  .badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;color:#FFFFFF;border-radius:12px;padding:4px 10px;margin-bottom:12px}
+  .badge.open{background:#2F7D5B}.badge.closed{background:#B4442F}.badge.now{background:#1E2A4A}
+  .panel p{font-size:15.5px;line-height:1.5;color:#2B3245}
+  .panel ul{margin:10px 0 0 18px;font-size:15px;line-height:1.5;color:#2B3245}
+  .tip{margin-top:16px;background:#F5F0E8;border-left:4px solid #FFCC00;border-radius:8px;padding:12px 14px}
+  .tip .tt{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#8E6A00;margin-bottom:4px}
+  .tip p{font-size:15px;font-style:normal;color:#1E2A4A}
+  .intro-ico{width:56px;height:56px;border-radius:50%;background:#FFCC00;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;margin-bottom:14px}
+  .facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+  .fact{background:#F5F0E8;border-radius:12px;padding:12px}
+  .fact b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:26px;line-height:1;color:#1E2A4A}
+  .fact span{font-size:13px;color:#5B6275;line-height:1.3;display:block;margin-top:4px}
+  .finish{margin-top:auto;padding-top:18px}
+  .finish button{width:100%;background:#E9E1D3;color:#8E98B0;font-weight:700;font-size:15px;padding:13px;border-radius:30px;transition:background .3s,color .3s}
+  .finish button.ready{background:#FFCC00;color:#1E2A4A;animation:glow 1.6s infinite}
+  @keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,204,0,.6)}50%{box-shadow:0 0 0 8px rgba(255,204,0,0)}}
+
+  /* End screen */
+  .end{background:#1E2A4A;color:#FFFFFF;padding:46px 56px;display:flex;flex-direction:column}
+  .end h2{font-family:'Barlow Condensed',sans-serif;font-size:44px;line-height:1.05}
+  .end .sub{font-size:18px;font-weight:300;color:#E6EAF2;margin-top:8px}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px;flex:1;max-height:300px}
+  .card{perspective:900px}
+  .card button{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s;border-radius:18px;text-align:left}
+  .card.flip button{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;padding:22px;display:flex;flex-direction:column;justify-content:space-between}
+  .front{background:#FFCC00;color:#1E2A4A}
+  .front b{font-family:'Barlow Condensed',sans-serif;font-size:27px;line-height:1.08}
+  .front small{font-size:13px;font-weight:600;opacity:.75}
+  .back{background:#FFFFFF;color:#1E2A4A;transform:rotateY(180deg)}
+  .back b{font-family:'Barlow Condensed',sans-serif;font-size:40px;line-height:1}
+  .back p{font-size:15px;line-height:1.45;color:#2B3245}
+  .end .next{margin-top:24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .end .next p{font-size:16px;color:#E6EAF2}
+  .ghost{border:2px solid #FFFFFF;color:#FFFFFF;font-weight:600;padding:10px 18px;border-radius:30px;font-size:14px}
+
+  @media (max-width:820px){
+    .stage{padding:0}.deck{max-height:none;border-radius:0}
+    .map-screen{grid-template-columns:1fr;grid-template-rows:56% 44%}
+    .panel{border-left:none;border-top:1px solid #E9E1D3;padding:18px}
+    .panel h2{font-size:24px}
+    .hs{width:36px;height:36px;font-size:17px}.hs .lbl{display:none}
+    .cover{padding:36px 28px}.cover h1{font-size:46px}.demo-tag{left:28px;right:28px}.cover .waves{width:420px;right:-120px;bottom:-40px;opacity:.6}
+    .toggle button{padding:7px 9px;font-size:12px}.title-chip{display:none}
+    .end{padding:28px 22px;overflow-y:auto}.cards{grid-template-columns:1fr;max-height:none}.card{height:150px}
+  }
+</style>
+
+<div class="stage"><div class="deck" id="deck">
+
+  <!-- COVER -->
+  <section class="screen cover on" id="s-cover" aria-label="Accueil">
+    <svg class="waves" viewBox="0 0 620 420" aria-hidden="true">
+      <circle cx="430" cy="330" r="260" fill="#26355C"/>
+      <circle cx="430" cy="330" r="190" fill="#2E3F6B"/>
+      <path d="M150 300 C230 250 300 345 380 300 S520 250 620 300 V420 H150Z" fill="#2FA4B5" opacity=".85"/>
+      <path d="M150 340 C230 300 300 385 380 340 S520 300 620 340 V420 H150Z" fill="#7FD0D6" opacity=".9"/>
+      <circle cx="470" cy="150" r="46" fill="#FFCC00"/>
+    </svg>
+    <div class="kicker">Ted'Up · Retour d'eductour</div>
+    <div class="bar"></div>
+    <h1>Explorez<br>Club Med Cancún</h1>
+    <p>Un TED revient de Cancún. Parcourez le Resort zone par zone, puis basculez en mode « Été 2027 » pour savoir quoi dire à vos clients pendant les travaux.</p>
+    <button class="cta" id="start">Commencer l'exploration ›</button>
+    <div class="demo-tag">Démo 360Learning · Plan illustratif · Informations publiques Club Med au 8 décembre 2026</div>
+  </section>
+
+  <!-- MAP -->
+  <section class="screen map-screen" id="s-map" aria-label="Plan interactif">
+    <div class="map-wrap" id="mapwrap">
+      <div class="topbar">
+        <div class="title-chip">Club Med Cancún · Plan illustratif</div>
+        <div class="toggle" role="group" aria-label="Période">
+          <button class="active" id="m-now" aria-pressed="true">Aujourd'hui</button>
+          <button id="m-27" aria-pressed="false">Été 2027 · travaux</button>
+        </div>
+      </div>
+
+      <svg class="map" viewBox="0 0 700 600" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="10" height="10" fill="#B4442F" opacity=".25"/>
+            <line x1="0" y1="0" x2="0" y2="10" stroke="#B4442F" stroke-width="4" opacity=".55"/>
+          </pattern>
+        </defs>
+        <!-- sea -->
+        <rect width="700" height="600" fill="#5EC3CF"/>
+        <path d="M0 0 H300 C260 120 250 260 300 380 C330 450 300 520 260 600 H0Z" fill="#A9E3DE"/>
+        <text x="70" y="470" font-family="Barlow, sans-serif" font-size="20" font-weight="600" fill="#2E7F86" letter-spacing="3">LAGON</text>
+        <text x="628" y="430" text-anchor="middle" font-family="Barlow, sans-serif" font-size="16" font-weight="600" fill="#FFFFFF" letter-spacing="3" opacity=".9">MER DES</text><text x="628" y="452" text-anchor="middle" font-family="Barlow, sans-serif" font-size="16" font-weight="600" fill="#FFFFFF" letter-spacing="3" opacity=".9">CARAÏBES</text>
+        <!-- peninsula -->
+        <path class="zone" d="M300 -10 C350 40 430 70 470 140 C520 220 560 300 545 370 C530 440 470 470 420 500 C380 525 340 520 320 470 C300 410 290 330 300 250 C305 170 280 80 300 -10Z" fill="#EAD9B5"/>
+        <path d="M320 20 C360 60 420 90 450 150 C490 230 520 300 505 360 C492 420 450 445 410 470 C385 485 360 480 348 445 C330 390 325 320 330 250 C335 170 310 90 320 20Z" fill="#8FBF7A"/>
+        <!-- beaches -->
+        <path d="M470 140 C520 220 560 300 545 370" stroke="#F7EBCB" stroke-width="16" fill="none" stroke-linecap="round"/>
+        <path d="M420 500 C380 525 340 520 320 470" stroke="#F7EBCB" stroke-width="14" fill="none" stroke-linecap="round"/>
+        <!-- buildings (illustrative) -->
+        <g fill="#FFFFFF" opacity=".9">
+          <rect x="380" y="250" width="60" height="34" rx="6"/>
+          <rect x="360" y="300" width="44" height="26" rx="6"/>
+          <rect x="450" y="160" width="40" height="24" rx="6"/>
+          <rect x="470" y="200" width="34" height="22" rx="6"/>
+          <rect x="420" y="420" width="38" height="24" rx="6"/>
+        </g>
+        <!-- infinity pool -->
+        <rect x="335" y="330" width="40" height="22" rx="10" fill="#5EC3CF"/>
+        <!-- closed overlay (centre of resort) -->
+        <path class="closed-overlay" d="M330 225 C380 215 450 225 470 260 C485 300 470 350 430 365 C390 380 345 370 330 340 C318 310 318 255 330 225Z" fill="url(#hatch)" stroke="#B4442F" stroke-width="3" stroke-dasharray="8 6"/>
+        <!-- island -->
+        <ellipse cx="185" cy="300" rx="62" ry="40" fill="#EAD9B5"/>
+        <ellipse cx="185" cy="300" rx="48" ry="29" fill="#8FBF7A"/>
+        <path d="M240 300 C265 300 290 300 318 300" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="7 7" fill="none" class="closed-overlay"/>
+        <!-- turtles -->
+        <g transform="translate(600 110)" opacity=".85"><ellipse rx="14" ry="10" fill="#2E7F86"/><circle cx="15" cy="0" r="4" fill="#2E7F86"/></g>
+        <g transform="translate(630 160) scale(.7)" opacity=".75"><ellipse rx="14" ry="10" fill="#2E7F86"/><circle cx="15" cy="0" r="4" fill="#2E7F86"/></g>
+      </svg>
+
+      <!-- hotspots: positions in % of map area -->
+      <button class="hs" data-z="0" style="left:57%;top:49%" aria-label="Cœur du Resort">1<span class="lbl">Cœur du Resort</span><span class="state closed">FERMÉ</span></button>
+      <button class="hs" data-z="1" style="left:70%;top:26%" aria-label="Aguamarina Family Oasis">2<span class="lbl">Aguamarina</span><span class="state open">OUVERT</span></button>
+      <button class="hs" data-z="2" style="left:60%;top:17%" aria-label="Clubs enfants et parc aquatique">3<span class="lbl">Clubs enfants</span><span class="state open">OUVERT</span></button>
+      <button class="hs" data-z="3" style="left:76%;top:58%" aria-label="Taco Arte">4<span class="lbl">Taco Arte</span><span class="state open">OUVERT</span></button>
+      <button class="hs" data-z="4" style="left:59%;top:77%" aria-label="Espace Jade">5<span class="lbl">Jade · Exclusive Collection</span><span class="state open">OUVERT</span></button>
+      <button class="hs" data-z="5" style="left:26%;top:50%" aria-label="Île Sports et Bien-être">6<span class="lbl">Île Sports &amp; Bien-être</span><span class="state open">OUVERT</span></button>
+
+      <div class="legend"><b>Plan illustratif</b>, non contractuel<span class="l27"> · <b style="color:#B4442F">zone hachurée</b> : fermée du 15 mai au 15 octobre 2027</span></div>
+      <div class="progress">Zones explorées : <span id="count">0</span>/6</div>
+    </div>
+
+    <aside class="panel" id="panel" aria-live="polite">
+      <div id="panel-body"></div>
+      <div class="finish"><button id="finish" disabled>Explorez les 6 zones pour continuer</button></div>
+    </aside>
+  </section>
+
+  <!-- END -->
+  <section class="screen end" id="s-end" aria-label="Le saviez-vous">
+    <div class="kicker" style="color:#C9D0E0">Bravo, vous avez exploré tout le Resort</div>
+    <h2>Trois anecdotes à glisser dans votre pitch</h2>
+    <p class="sub">Retournez les cartes.</p>
+    <div class="cards">
+      <div class="card"><button aria-label="Retourner la carte tortues">
+        <div class="face front"><b>Combien de bébés tortues le Resort a-t-il relâchés en 2024 ?</b><small>Toucher pour retourner</small></div>
+        <div class="face back"><b>8 000</b><p>Environ 8 000 bébés tortues relâchés en 2024 : une histoire qui touche les familles, et qui montre l'engagement du Resort pour la nature.</p></div>
+      </button></div>
+      <div class="card"><button aria-label="Retourner la carte anniversaire">
+        <div class="face front"><b>Depuis quand le Resort accueille-t-il des vacanciers ?</b><small>Toucher pour retourner</small></div>
+        <div class="face back"><b>1976</b><p>Le Resort fête ses 50 ans en 2026 : soirées mariachi, dégustations de tequila, marchés et spectacles chaque semaine.</p></div>
+      </button></div>
+      <div class="card"><button aria-label="Retourner la carte aéroport">
+        <div class="face front"><b>Combien de temps entre l'aéroport de Cancún et le Resort ?</b><small>Toucher pour retourner</small></div>
+        <div class="face back"><b>15 min</b><p>L'argument qui rassure les parents après un long vol.</p></div>
+      </button></div>
+    </div>
+    <div class="next">
+      <p>À vous : passez à l'activité suivante du module.</p>
+      <button class="ghost" id="restart">Revoir le plan</button>
+    </div>
+  </section>
+
+</div></div>
+
+<script>
+(function(){
+  var Z = [
+    {name:"Cœur du Resort", now:{p:"Le lobby, le restaurant principal La Hacienda, le bar principal et ses lounges, et la nouvelle piscine à débordement avec son deck face au lagon. Le bar de plage Las Velas sert les pieds dans le sable.", tip:"« Le cœur du Resort vient d'être réinventé : la piscine à débordement face au lagon, c'est la photo de vos vacances. »"},
+      w27:{closed:true, p:"Fermé du 15 mai au 15 octobre 2027 :", list:["Lobby et réception","Restaurant principal La Hacienda","Bar principal et lounges","Nouvelle piscine à débordement","Bar Las Velas et plage principale","Espaces Meeting & Events","Bâtiments d'hébergement 1000 à 7000"], tip:"« Le centre du Resort se refait une beauté du 15 mai au 15 octobre. Je vous montre tout ce qui reste ouvert. »"}},
+    {name:"Aguamarina Family Oasis", now:{p:"L'espace des familles : des chambres Deluxe à deux chambres, une piscine dédiée et le bar La Marina.", tip:"« Chacun a son espace : les enfants se couchent, vous profitez de la terrasse. »"},
+      w27:{closed:false, p:"Ouvert pendant les travaux.", list:["La piscine Aguamarina devient la piscine principale","La plage Aguamarina reste accessible","Le bar La Marina renforce son offre snacking"], tip:"« Pour une famille, l'espace Aguamarina reste le meilleur choix, même en juillet 2027. »"}},
+    {name:"Clubs enfants & parc aquatique", now:{p:"Des clubs par tranche d'âge, de 0 à 17 ans. Au Mini Club : trapèze volant dès 4 ans, voile dès 6 ans, snorkeling dès 8 ans. Nouveau : un Kids Club sur le thème maya et un parc aquatique.", tip:"« Vos enfants vont vous raconter leur premier trapèze pendant des mois. »"},
+      w27:{closed:false, p:"Tout reste ouvert.", list:["Baby Club, Petit Club et Mini Club","Parc aquatique et aires de jeux","Animations et spectacles"], tip:"« Les clubs enfants et le parc aquatique fonctionnent tout l'été. »"}},
+    {name:"Taco Arte", now:{p:"La plage Taco Arte et son restaurant.", tip:"« Une deuxième plage, plus calme, avec son propre restaurant. »"},
+      w27:{closed:false, p:"Taco Arte prend le relais.", list:["Il devient le restaurant principal et accueille les buffets","Son bar devient le bar principal","La plage Taco Arte reste ouverte","Pour le dîner : La Estancia, sur réservation"], tip:"« Les buffets passent à Taco Arte, au bord de la plage. »"}},
+    {name:"Jade · Exclusive Collection", now:{p:"L'espace premium du Resort, avec sa propre piscine et son bar lounge. Pour les couples et les clients qui veulent plus d'intimité.", tip:"« Le calme d'un espace réservé, au cœur d'un Resort très animé. »"},
+      w27:{closed:false, p:"Ouvert pendant les travaux.", list:["Piscine de l'espace Exclusive Collection","Bar lounge Jade, avec un snacking renforcé"], tip:"« L'espace Jade reste un refuge pendant toute la période. »"}},
+    {name:"Île Sports & Bien-être", now:{p:"Basket, cours de fitness et yoga en plein air sur un deck face au lagon. Autour : école de cirque, tir à l'arc, mini-golf, pickleball, activités nautiques et spa.", tip:"« Trapèze le matin, pickleball l'après-midi, yoga face au lagon au coucher du soleil. »"},
+      w27:{closed:false, p:"Ouverte, accessible par navette bateau depuis l'espace cardio-training.", list:["École de cirque, tir à l'arc, mini-golf","10 terrains de pickleball, terrains multisports","Activités nautiques et yoga","Spa entièrement ouvert"], tip:"« Toutes les activités sportives restent ouvertes, le spa aussi. »"}}
+  ];
+  var mode = "now", current = -1, seen = {};
+  var $ = function(id){return document.getElementById(id)};
+  function show(id){["s-cover","s-map","s-end"].forEach(function(s){$(s).classList.toggle("on", s===id)});}
+  function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+  function intro(){
+    var is27 = mode==="2027";
+    $("panel-body").innerHTML =
+      '<div class="intro-ico">?</div><div class="ph">Mode d\'emploi</div><h2>'+(is27?"Été 2027 : que dire au client ?":"Faites le tour du Resort")+'</h2>'+
+      '<p>'+(is27?"Du 15 mai au 15 octobre 2027, le centre du Resort est en rénovation. Cliquez sur chaque zone pour savoir ce qui est fermé, ce qui reste ouvert et quoi répondre au client.":"Cliquez sur les 6 zones numérotées. Pour chacune : ce qu'il faut savoir, et une phrase toute prête pour votre client. Puis basculez en mode « Été 2027 ».")+'</p>'+
+      '<div class="facts"><div class="fact"><b>3</b><span>plages et un lagon naturel</span></div><div class="fact"><b>15 min</b><span>de l\'aéroport de Cancún</span></div><div class="fact"><b>0–17 ans</b><span>des clubs pour chaque âge</span></div><div class="fact"><b>Oct.–fév.</b><span>la meilleure période</span></div></div>';
+  }
+  function render(i){
+    var z = Z[i], is27 = mode==="2027", d = is27 ? z.w27 : z.now;
+    var badge = is27 ? (z.w27.closed ? '<span class="badge closed">FERMÉ · 15 mai – 15 oct. 2027</span>' : '<span class="badge open">OUVERT PENDANT LES TRAVAUX</span>') : '<span class="badge now">AUJOURD\'HUI</span>';
+    var list = d.list ? '<ul>'+d.list.map(function(l){return "<li>"+esc(l)+"</li>"}).join("")+'</ul>' : "";
+    $("panel-body").innerHTML = '<div class="ph">Zone '+(i+1)+' / 6</div><h2>'+esc(z.name)+'</h2>'+badge+'<p>'+esc(d.p)+'</p>'+list+
+      '<div class="tip"><div class="tt">À dire au client</div><p>'+esc(d.tip)+'</p></div>';
+  }
+  function setMode(m){
+    mode = m;
+    $("mapwrap").classList.toggle("mode-2027", m==="2027");
+    $("m-now").classList.toggle("active", m==="now"); $("m-now").setAttribute("aria-pressed", m==="now");
+    $("m-27").classList.toggle("active", m==="2027"); $("m-27").classList.toggle("works", m==="2027"); $("m-27").setAttribute("aria-pressed", m==="2027");
+    if(current<0) intro(); else render(current);
+  }
+  document.querySelectorAll(".hs").forEach(function(b){
+    b.addEventListener("click", function(){
+      var i = +b.getAttribute("data-z"); current = i; seen[i] = true; b.classList.add("seen"); render(i);
+      var n = Object.keys(seen).length; $("count").textContent = n;
+      if(n===6){ var f=$("finish"); f.disabled=false; f.classList.add("ready"); f.textContent="Terminer l'exploration ›"; }
+    });
+  });
+  $("m-now").addEventListener("click", function(){setMode("now")});
+  $("m-27").addEventListener("click", function(){setMode("2027")});
+  $("start").addEventListener("click", function(){show("s-map")});
+  $("finish").addEventListener("click", function(){show("s-end")});
+  $("restart").addEventListener("click", function(){show("s-map")});
+  document.querySelectorAll(".card button").forEach(function(b){b.addEventListener("click", function(){b.parentNode.classList.toggle("flip")})});
+  intro();
+})();
+</script>
+</body>
+</html>

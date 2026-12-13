@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ICF Habitat · Le parcours des bons réflexes</title>
+<meta name="claude:search" content="Micro-formation gamifiée en forme de parcours sur une carte : un avatar avance sur un chemin sinueux et débloque 4 missions sur la conduite à tenir face à une incivilité. Quiz chronométré, dialogue avec jauge de tension, chaîne d'alerte à remettre dans l'ordre et formulaire de signalement, avec étoiles, points et badge final. Style jeu de plateau bleu marine et turquoise, web et mobile.">
+<style>@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style>
+</head>
+<body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{height:100%}
+body{font-family:'Barlow',Arial,sans-serif;background:#0E2A47;color:#0E2A47;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font-family:inherit}
+.app{height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:1240px;margin:0 auto;padding-bottom:env(safe-area-inset-bottom)}
+/* HUD */
+.hud{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 18px 12px;color:#FFFFFF}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800}
+.mark{width:36px;height:36px;border-radius:10px;background:#00A3A1;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:15px}
+.brand small{display:block;font-weight:500;font-size:12px;color:#9FB6CC}
+.stats{display:flex;gap:8px}
+.pill{display:flex;align-items:center;gap:6px;background:#173A5E;border-radius:30px;padding:7px 12px;font-weight:800;font-size:15px}
+.pill svg{width:18px;height:18px}
+.pill.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.18)}}
+/* MAP */
+.map{flex:1;position:relative;margin:0 12px 12px;border-radius:22px;overflow:hidden;background:#CFEBD9}
+.map svg.board{position:absolute;inset:0;width:100%;height:100%}
+.intro{position:absolute;left:16px;top:16px;max-width:360px;background:#FFFFFF;border-radius:18px;padding:16px 18px;box-shadow:0 10px 30px #0E2A4726;z-index:3}
+.intro h1{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:30px;line-height:1.02;margin-bottom:6px}
+.intro p{font-size:15px;line-height:1.45;color:#3C556F}
+.intro .go{margin-top:10px;display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:#C2410C}
+.intro .go:before{content:"";width:9px;height:9px;border-radius:50%;background:#F97316;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px #F9731600}0%,100%{box-shadow:0 0 0 0 #F9731690}}
+.node{position:absolute;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;border:5px solid #FFFFFF;background:#B8C4CF;color:#FFFFFF;cursor:not-allowed;z-index:2;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:30px;box-shadow:0 8px 0 #0E2A4740;transition:transform .2s}
+.node.open{background:#F97316;cursor:pointer;animation:glow 1.6s infinite}
+.node.open:hover{transform:translate(-50%,-50%) scale(1.07)}
+.node.done{background:#00A3A1;cursor:pointer}
+@keyframes glow{50%{box-shadow:0 8px 0 #0E2A4740,0 0 0 12px #F9731633}}
+.node svg{width:26px;height:26px}
+.tag{position:absolute;transform:translate(-50%,0);z-index:2;background:#0E2A47;color:#FFFFFF;border-radius:10px;padding:5px 10px;font-weight:700;font-size:13px;white-space:nowrap;pointer-events:none}
+.tag .st{display:block;text-align:center;color:#FCD34D;font-size:12px;letter-spacing:2px;line-height:1.1}
+.avatar{position:absolute;width:46px;height:46px;transform:translate(-50%,-100%);z-index:4;pointer-events:none;filter:drop-shadow(0 4px 4px #0E2A4755)}
+.flag{position:absolute;transform:translate(-50%,-85%);z-index:2;width:60px;height:70px;pointer-events:none}
+/* MODAL */
+.modal{position:fixed;inset:0;background:#0E2A47CC;display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+.modal.show{display:flex;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.sheet{width:100%;max-width:720px;max-height:100%;overflow-y:auto;background:#F6F3EE;border-radius:24px;animation:rise .35s ease}
+@keyframes rise{from{transform:translateY(30px);opacity:0}}
+.sh-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 20px;background:#0E2A47;color:#FFFFFF;position:sticky;top:0;z-index:1}
+.sh-head .k{font-size:13px;font-weight:700;color:#5FD0CE}
+.sh-head h2{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:26px;line-height:1}
+.live{font-size:22px;letter-spacing:2px;color:#FCD34D;white-space:nowrap}
+.live i{font-style:normal;color:#3E5C7C}
+.x{background:#173A5E;color:#FFFFFF;border:0;width:40px;height:40px;border-radius:50%;font-size:20px;cursor:pointer;flex:none}
+.body{padding:22px 22px 26px}
+.brief{font-size:16px;line-height:1.5;color:#3C556F;margin-bottom:16px}
+.brief b{color:#0E2A47}
+.big{width:100%;border:0;border-radius:14px;background:#0E2A47;color:#FFFFFF;font-weight:800;font-size:17px;padding:15px;cursor:pointer;margin-top:8px}
+.big.alt{background:#00A3A1}
+.big:active{transform:scale(.98)}
+/* M1 quiz */
+.timer{height:8px;border-radius:8px;background:#E6E0D6;overflow:hidden;margin-bottom:14px}
+.timer div{height:100%;background:#00A3A1;width:100%}
+.qcount{font-size:13px;font-weight:700;color:#7A8CA0;margin-bottom:6px}
+.card{background:#FFFFFF;border-radius:18px;padding:20px;font-size:19px;font-weight:600;line-height:1.4;border:2px solid #E6E0D6;margin-bottom:14px;min-height:96px}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.opt{border:0;border-radius:14px;padding:14px 8px;font-weight:800;font-size:15px;line-height:1.15;color:#FFFFFF;cursor:pointer;min-height:56px}
+.o1{background:#D97706}.o2{background:#EA580C}.o3{background:#C62828}
+.opt[disabled]{opacity:.35}.opt.right{opacity:1;outline:4px solid #16A34A}.opt.wrong{opacity:1;outline:4px solid #0E2A47}
+.fb{margin-top:12px;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.45;display:none}
+.fb.ok{display:block;background:#DCFCE7;color:#14532D}
+.fb.ko{display:block;background:#FEE2E2;color:#7F1D1D}
+/* M2 dialogue */
+.gauge{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.gauge span{font-size:13px;font-weight:800;color:#3C556F;white-space:nowrap}
+.gbar{flex:1;height:14px;border-radius:14px;background:linear-gradient(90deg,#16A34A,#F59E0B 55%,#DC2626);position:relative}
+.gcur{position:absolute;top:-5px;width:6px;height:24px;border-radius:4px;background:#0E2A47;transition:left .6s cubic-bezier(.3,1.6,.6,1);transform:translateX(-50%)}
+.chat{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.msg{max-width:85%;padding:12px 14px;border-radius:16px;font-size:16px;line-height:1.4;animation:rise .3s}
+.msg.them{background:#FFFFFF;border:2px solid #E6E0D6;border-bottom-left-radius:4px;align-self:flex-start}
+.msg.them b{display:block;font-size:12px;color:#C2410C;margin-bottom:2px}
+.msg.me{background:#0E2A47;color:#FFFFFF;border-bottom-right-radius:4px;align-self:flex-end}
+.msg.sys{align-self:center;background:#FDE68A;color:#713F12;font-size:14px;font-weight:600;border-radius:10px}
+.replies{display:flex;flex-direction:column;gap:8px}
+.reply{text-align:left;border:2px solid #0E2A47;background:#FFFFFF;border-radius:14px;padding:13px 14px;font-size:15px;font-weight:600;color:#0E2A47;cursor:pointer;line-height:1.35}
+.reply:hover{background:#EAF6F6}
+/* M3 ordre */
+.chain{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.slot{flex:1 1 90px;min-height:58px;border:2px dashed #C9C1B4;border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:14px;color:#9AA8B6;padding:6px}
+.slot.full{border:0;background:#00A3A1;color:#FFFFFF;animation:rise .3s}
+.pool{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.who{border:0;background:#FFFFFF;border-radius:14px;padding:14px;font-weight:800;font-size:16px;color:#0E2A47;cursor:pointer;box-shadow:0 4px 0 #D9D2C5;text-align:left}
+.who small{display:block;font-weight:500;font-size:13px;color:#5A6F86;margin-top:2px}
+.who.used{visibility:hidden}
+.who.shake{animation:shake .4s;background:#FEE2E2}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+/* M4 formulaire */
+.form{background:#FFFFFF;border-radius:18px;border:2px solid #E6E0D6;overflow:hidden}
+.form-top{background:#E9F6F5;padding:12px 16px;font-weight:800;color:#00807E;font-size:14px;display:flex;justify-content:space-between}
+.field{padding:14px 16px;border-top:1px solid #EEE8DE}
+.field label{display:block;font-size:13px;font-weight:800;color:#5A6F86;margin-bottom:8px}
+.choices{display:flex;flex-direction:column;gap:6px}
+.ch{text-align:left;border:2px solid #E0D9CD;background:#FBFAF7;border-radius:12px;padding:10px 12px;font-size:15px;color:#0E2A47;cursor:pointer;line-height:1.35}
+.ch.right{border-color:#16A34A;background:#DCFCE7;font-weight:700}
+.ch.wrong{border-color:#DC2626;background:#FEE2E2;text-decoration:line-through;color:#7F1D1D}
+.ch[disabled]{cursor:default}
+.field .why{font-size:13px;color:#15803D;margin-top:6px;font-weight:600}
+.field.locked{opacity:.4;pointer-events:none}
+/* résultat */
+.result{text-align:center;padding:10px 0}
+.result .stars{font-size:52px;letter-spacing:6px;color:#F59E0B;margin:6px 0}
+.result .stars i{font-style:normal;color:#D6CFC2}
+.result h3{font-family:'Barlow Condensed',sans-serif;font-size:32px;line-height:1}
+.result p{font-size:16px;color:#3C556F;line-height:1.5;margin:10px auto 0;max-width:520px}
+.recap{background:#FFFFFF;border-radius:14px;padding:14px 16px;text-align:left;margin-top:16px;border-left:6px solid #00A3A1}
+.recap b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:19px;margin-bottom:4px}
+.recap li{font-size:15px;line-height:1.5;color:#3C556F;margin-left:18px}
+.badge{width:120px;height:120px;margin:0 auto 10px}
+.note{font-size:12px;color:#7A8CA0;margin-top:14px;text-align:center}
+@media (max-width:700px){
+ .hud{padding-left:12px;padding-right:12px}.brand small{display:none}.pill{padding:6px 10px;font-size:14px}
+ .map{margin:0 6px 6px;border-radius:18px}
+ .intro{left:10px;right:10px;top:10px;max-width:none;padding:12px 14px}
+ .intro h1{font-size:23px}.intro p{font-size:13.5px}
+ .node{width:62px;height:62px;font-size:26px;border-width:4px}
+ .modal{padding:0;align-items:flex-end}
+ .sheet{border-radius:22px 22px 0 0;max-height:94dvh}
+ .body{padding:18px 16px 24px}
+ .card{font-size:17px;padding:16px}
+ .opt{font-size:14px}
+ .result .stars.sm{font-size:24px!important;letter-spacing:2px}
+}
+</style>
+
+<div class="app">
+ <header class="hud">
+  <div class="brand"><div class="mark">ICF</div><div>ICF Habitat<small>Parcours · Incivilités</small></div></div>
+  <div class="stats">
+   <div class="pill" id="pStars"><svg viewBox="0 0 24 24"><path fill="#FCD34D" d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z"/></svg><span id="vStars">0</span>/12</div>
+   <div class="pill" id="pXp"><span id="vXp">0</span>&nbsp;XP</div>
+  </div>
+ </header>
+
+ <main class="map" id="map">
+  <svg class="board" id="board" aria-hidden="true"></svg>
+  <div class="intro" id="intro">
+   <h1>Le parcours des bons réflexes</h1>
+   <p>Une incivilité ? Vous n'êtes jamais seul·e. Relevez les 4 missions pour atteindre le drapeau et décrocher votre badge.</p>
+   <span class="go">Touchez la mission 1 pour commencer</span>
+  </div>
+  <div id="layer"></div>
+ </main>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+ <div class="sheet">
+  <div class="sh-head">
+   <div><div class="k" id="mK">Mission 1</div><h2 id="mT">Titre</h2></div>
+   <div style="display:flex;align-items:center;gap:12px"><div class="live" id="mLive"></div><button class="x" id="mX" aria-label="Fermer">×</button></div>
+  </div>
+  <div class="body" id="mB"></div>
+ </div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const STAR='★';
+const M=[
+ {t:'Reconnaître',k:'Mission 1',lbl:'Reconnaître'},
+ {t:'Garder le cap',k:'Mission 2',lbl:'Passer le relais'},
+ {t:'Donner l’alerte',k:'Mission 3',lbl:'Qui prévenir'},
+ {t:'Signaler',k:'Mission 4',lbl:'Signaler'}];
+const st={done:[0,0,0,0],stars:[0,0,0,0],xp:0,pos:0};
+const map=$('#map'),board=$('#board'),layer=$('#layer');
+let pts=[],segs=[],avatarEl,curStars=3;
+const GAMES=[];
+
+/* ---------- PLATEAU ---------- */
+const LAND=[[.08,.80],[.27,.42],[.45,.76],[.62,.36],[.79,.72],[.93,.30]];
+const PORT=[[.5,.95],[.24,.826],[.74,.702],[.28,.578],[.72,.454],[.44,.34]];
+function curve(p){ // Catmull-Rom -> Bézier, un segment par paire
+ const out=[];
+ for(let i=0;i<p.length-1;i++){
+  const p0=p[i-1]||p[i],p1=p[i],p2=p[i+1],p3=p[i+2]||p2;
+  const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6],c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];
+  out.push(`M${p1[0]},${p1[1]} C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${p2[0]},${p2[1]}`);
+ }
+ return out;
+}
+function deco(W,H,port){
+ const items=port?[[.82,.88,'h'],[.1,.6,'t'],[.9,.47,'t'],[.12,.3,'h'],[.88,.16,'t'],[.6,.83,'t'],[.15,.92,'t']]
+ :[[.17,.2,'h'],[.36,.6,'t'],[.54,.18,'h'],[.7,.86,'t'],[.88,.88,'h'],[.05,.42,'t'],[.97,.62,'t']];
+ return items.map(([x,y,k])=>{x*=W;y*=H;
+  return k==='h'
+  ?`<g transform="translate(${x},${y})"><rect x="-26" y="-58" width="52" height="58" rx="4" fill="#F6F3EE"/><rect x="-26" y="-58" width="52" height="10" fill="#00A3A1"/>${[0,1,2].map(r=>[0,1,2].map(c=>`<rect x="${-19+c*14}" y="${-42+r*13}" width="8" height="8" fill="#9FB6CC"/>`).join('')).join('')}</g>`
+  :`<g transform="translate(${x},${y})"><rect x="-3" y="-8" width="6" height="12" fill="#8B6B4A"/><circle cy="-20" r="16" fill="#5FB57E"/><circle cx="-8" cy="-14" r="10" fill="#4CA36C"/></g>`}).join('');
+}
+function build(){
+ const W=map.clientWidth,H=map.clientHeight,port=W/H<1.05;
+ pts=(port?PORT:LAND).map(([x,y])=>[x*W,y*H]);
+ segs=curve(pts);
+ const doneUpTo=st.done.lastIndexOf(1);
+ board.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ board.innerHTML=
+  `<rect width="${W}" height="${H}" fill="#CFEBD9"/>`+
+  `<circle cx="${W*.9}" cy="${H*.12}" r="${Math.min(W,H)*.22}" fill="#BFE3CC"/><circle cx="${W*.1}" cy="${H*.9}" r="${Math.min(W,H)*.25}" fill="#BFE3CC"/>`+
+  deco(W,H,port)+
+  segs.map(d=>`<path d="${d}" fill="none" stroke="#0E2A4722" stroke-width="34" stroke-linecap="round" transform="translate(0,5)"/>`).join('')+
+  segs.map(d=>`<path d="${d}" fill="none" stroke="#F3E3C3" stroke-width="30" stroke-linecap="round"/>`).join('')+
+  segs.map((d,i)=>`<path d="${d}" fill="none" stroke="${i<=doneUpTo?'#00A3A1':'#D6C29A'}" stroke-width="4" stroke-dasharray="10 10" stroke-linecap="round"/>`).join('')+
+  segs.map((d,i)=>`<path id="sg${i}" d="${d}" fill="none" stroke="none"/>`).join('');
+ // départ, nœuds, drapeau
+ let h=`<div class="tag" style="left:${pts[0][0]}px;top:${pts[0][1]+14}px">Départ</div>`;
+ for(let i=0;i<4;i++){
+  const [x,y]=pts[i+1],state=st.done[i]?'done':(i===0||st.done[i-1]?'open':'');
+  const inner=st.done[i]?`<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+   :(state?i+1:`<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="#fff"/><path d="M8 11V8a4 4 0 018 0v3" fill="none" stroke="#fff" stroke-width="2.5"/></svg>`);
+  h+=`<button class="node ${state}" data-i="${i}" style="left:${x}px;top:${y}px" aria-label="${M[i].k} : ${M[i].t}">${inner}</button>`;
+  h+=`<div class="tag" style="left:${x}px;top:${y+(port?36:42)}px">${M[i].lbl}${st.done[i]?`<span class="st">${STAR.repeat(st.stars[i])}</span>`:''}</div>`;
+ }
+ const [fx,fy]=pts[5];
+ h+=`<svg class="flag" style="left:${fx}px;top:${fy}px" viewBox="0 0 60 70"><ellipse cx="30" cy="66" rx="16" ry="4" fill="#0E2A4733"/><rect x="27" y="6" width="5" height="60" rx="2" fill="#0E2A47"/><path d="M32 8h24l-7 10 7 10H32z" fill="${st.done.every(Boolean)?'#00A3A1':'#F97316'}"/></svg>`;
+ h+=`<div class="tag" style="left:${fx}px;top:${fy+10}px">Badge</div>`;
+ h+=`<svg class="avatar" id="av" viewBox="0 0 46 46"><circle cx="23" cy="23" r="21" fill="#FFFFFF"/><circle cx="23" cy="23" r="17" fill="#0E2A47"/><circle cx="23" cy="18" r="6" fill="#5FD0CE"/><path d="M12 33c2-6 6-8 11-8s9 2 11 8" fill="#5FD0CE"/><path d="M23 44l-6-5h12z" fill="#FFFFFF"/></svg>`;
+ layer.innerHTML=h;
+ avatarEl=$('#av');placeAvatar(pts[st.pos]);
+ layer.querySelectorAll('.node').forEach(n=>n.onclick=()=>{const i=+n.dataset.i;if(n.classList.contains('open')||n.classList.contains('done'))open(i)});
+ $('#intro').style.display=st.done[0]?'none':'block';
+}
+function placeAvatar(p){avatarEl.style.left=p[0]+'px';avatarEl.style.top=(p[1]-28)+'px'}
+function walk(seg,cb){
+ const path=document.getElementById('sg'+seg),L=path.getTotalLength(),t0=performance.now(),D=1100;
+ (function f(t){const k=Math.min(1,(t-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,pt=path.getPointAtLength(e*L);
+  placeAvatar([pt.x,pt.y]);k<1?requestAnimationFrame(f):cb&&cb()})(t0);
+}
+new ResizeObserver(()=>build()).observe(map);
+
+/* ---------- HUD ---------- */
+function hud(){
+ $('#vStars').textContent=st.stars.reduce((a,b)=>a+b,0);$('#vXp').textContent=st.xp;
+ ['#pStars','#pXp'].forEach(s=>{const e=$(s);e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')});
+}
+function live(){$('#mLive').innerHTML=STAR.repeat(curStars)+'<i>'+STAR.repeat(3-curStars)+'</i>'}
+function lose(){if(curStars>1)curStars--;live()}
+
+/* ---------- MODALE ---------- */
+const modal=$('#modal'),B=$('#mB');let active=-1;
+function open(i){active=i;curStars=3;$('#mK').textContent=M[i].k+' / 4';$('#mT').textContent=M[i].t;live();modal.classList.add('show');GAMES[i]();B.parentElement.scrollTop=0}
+function close(){modal.classList.remove('show')}
+$('#mX').onclick=close;
+function finish(i,recap){
+ const first=!st.done[i];
+ const gain=curStars*100+(first?50:0);
+ if(curStars>st.stars[i])st.stars[i]=curStars;
+ if(first)st.xp+=gain;
+ st.done[i]=1;
+ const msg=['Encore un effort','Pas mal !','Bien joué !','Parfait !'][curStars];
+ B.innerHTML=`<div class="result"><div class="stars">${STAR.repeat(curStars)}<i>${STAR.repeat(3-curStars)}</i></div><h3>${msg}</h3>${first?`<p>+${gain} XP</p>`:''}</div>
+  <div class="recap"><b>À retenir</b><ul>${recap.map(r=>`<li>${r}</li>`).join('')}</ul></div>
+  <button class="big alt" id="cont">${i<3?'Continuer le parcours →':'Atteindre le drapeau →'}</button>`;
+ $('#cont').onclick=()=>{close();hud();build();
+  if(first){walk(i,()=>{st.pos=i+1;if(i===3)setTimeout(()=>walk(4,()=>{st.pos=5;final()}),300)})}
+ };
+}
+
+/* ---------- MISSION 1 : quiz chrono ---------- */
+const Q1=[
+ ['Un locataire claque la porte de l’agence en criant que « personne ne fait rien ici ».',1],
+ ['Un occupant vous traite d’incapable et ajoute : « Je connais votre adresse. »',2],
+ ['Pendant une visite, un homme vous saisit le bras pour vous empêcher de partir.',3],
+ ['Un message vocal anonyme vous insulte sur votre téléphone professionnel.',2],
+ ['Un visiteur refuse de faire la queue et parle à l’agent d’accueil avec mépris.',1],
+ ['On vous jette un objet depuis un balcon pendant votre ronde.',3]];
+const L1=['Incivilité','Insulte / menace','Agression'];
+const W1=['Comportement irrespectueux : on peut encore désamorcer.','Atteinte à la personne : insulte ou menace, même à distance.','Atteinte physique ou danger immédiat : on se protège d’abord.'];
+GAMES[0]=()=>{
+ let q=0,timer;
+ B.innerHTML=`<p class="brief">Pour chaque situation, choisissez le <b>niveau de gravité</b>. Vous avez <b>12 secondes</b> par question. Une erreur = une étoile en moins.</p><button class="big" id="go">C’est parti</button>`;
+ $('#go').onclick=ask;
+ function ask(){
+  B.innerHTML=`<div class="qcount">Situation ${q+1} / ${Q1.length}</div><div class="timer"><div id="tb"></div></div><div class="card">${Q1[q][0]}</div>
+   <div class="opts">${L1.map((l,k)=>`<button class="opt o${k+1}" data-k="${k+1}">${l}</button>`).join('')}</div><div class="fb" id="fb"></div><div id="nx"></div>`;
+  const tb=$('#tb');requestAnimationFrame(()=>{tb.style.transition='width 12s linear';tb.style.width='0%'});
+  timer=setTimeout(()=>answer(0),12000);
+  B.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+ }
+ function answer(k){
+  clearTimeout(timer);const tb=$('#tb');tb.style.transition='none';tb.style.width=getComputedStyle(tb).width;
+  const good=Q1[q][1],ok=k===good;if(!ok)lose();
+  B.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const v=+b.dataset.k;if(v===good)b.classList.add('right');else if(v===k)b.classList.add('wrong')});
+  const fb=$('#fb');fb.className='fb '+(ok?'ok':'ko');
+  fb.textContent=(ok?'Exact : ':(k?'Non : ':'Temps écoulé : '))+L1[good-1]+'. '+W1[good-1];
+  $('#nx').innerHTML=`<button class="big">${q<Q1.length-1?'Suivante →':'Voir mon score'}</button>`;
+  $('#nx button').onclick=()=>{q++;q<Q1.length?ask():finish(0,['Incivilité : impolitesse, cris, mépris, non-respect des règles.','Insulte / menace : même par téléphone, mail ou message, c’est grave.','Agression : contact physique, objet lancé, blocage. Danger immédiat.'])};
+ }
+};
+
+/* ---------- MISSION 2 : dialogue + jauge de tension ---------- */
+const D2=[
+ {s:'« Ça fait trois semaines que j’attends pour ma fuite d’eau ! Vous vous moquez de moi ? »',r:[
+  ['« Calmez-vous, monsieur ! »',25,'Ordonner le calme fait souvent monter la tension.'],
+  ['« Trois semaines, je comprends que ce soit long. Je regarde votre dossier tout de suite. »',-25,'Vous reconnaissez son attente et proposez une action concrète.',1],
+  ['« Ce n’est pas mon service, il faut voir avec la maintenance. »',20,'Renvoyer la balle donne le sentiment de ne pas être écouté.']]},
+ {s:'« Vous êtes tous des incapables, une bande de bons à rien ! »',r:[
+  ['Je fais comme si je n’avais rien entendu et je continue.',10,'Une insulte ne se tolère pas : il faut poser le cadre.'],
+  ['« Je veux bien vous aider, mais je vous demande de rester correct. Sinon, je mettrai fin à l’échange. »',-10,'Vous rappelez le cadre calmement, sans agressivité.',1],
+  ['« Des incapables ? Regardez-vous avant de parler ! »',35,'Répondre sur le même ton fait exploser la tension.']]},
+ {s:'« Si ce n’est pas réglé demain, je reviens, et vous allez le regretter. »',r:[
+  ['« Je vous promets personnellement que ce sera réglé demain. »',15,'Une promesse arrachée sous la menace vous met en difficulté.'],
+  ['« Allez-y, je n’ai pas peur de vous. »',35,'La provocation expose à une escalade.'],
+  ['« Je ne peux pas poursuivre dans ces conditions. Je mets fin à l’échange et j’appelle ma responsable. »',0,'C’est une menace : vous passez le relais. Votre manager prend le dossier.',1]]},
+ {s:'Il frappe le comptoir du poing et commence à contourner l’accueil pour venir vers vous.',r:[
+  ['Je tente de le raisonner encore une fois.',30,'Le dialogue n’est plus possible : votre sécurité passe en premier.'],
+  ['Je recule, je rejoins un bureau ou un collègue, et j’appelle le 17.',0,'Danger imminent : vous vous mettez à l’abri et vous appelez les secours.',1],
+  ['Je me place devant lui pour l’empêcher de passer.',40,'Ne vous interposez jamais physiquement.']]}];
+GAMES[1]=()=>{
+ let step=0,tension=45;
+ B.innerHTML=`<p class="brief">Accueil de l’agence. <b>M. Martin</b>, locataire, arrive très énervé. À chaque réplique, choisissez votre réponse et surveillez la <b>jauge de tension</b>. Une mauvaise réponse = une étoile en moins.</p>
+  <div class="gauge"><span>Calme</span><div class="gbar"><div class="gcur" id="gc" style="left:45%"></div></div><span>Danger</span></div>
+  <div class="chat" id="chat"></div><div class="replies" id="rep"></div><p class="note">Situation fictive à visée pédagogique.</p>`;
+ const chat=$('#chat'),rep=$('#rep'),gc=$('#gc');
+ function say(cls,html){const d=document.createElement('div');d.className='msg '+cls;d.innerHTML=html;chat.appendChild(d)}
+ function turn(){
+  const t=D2[step];
+  step===3?say('sys',t.s):say('them','<b>M. Martin</b>'+t.s);
+  const order=[0,1,2].sort(()=>Math.random()-.5);
+  rep.innerHTML=order.map(k=>`<button class="reply" data-k="${k}">${t.r[k][0]}</button>`).join('');
+  rep.querySelectorAll('.reply').forEach(b=>b.onclick=()=>pick(+b.dataset.k));
+  setTimeout(()=>rep.scrollIntoView({behavior:'smooth',block:'nearest'}),50);
+ }
+ function pick(k){
+  const r=D2[step].r[k];rep.innerHTML='';
+  say('me',r[0]);
+  tension=Math.max(5,Math.min(95,tension+r[1]));gc.style.left=tension+'%';
+  if(!r[3])lose();
+  say('sys',(r[3]?'Bon réflexe. ':'Attention. ')+r[2]);
+  step++;
+  setTimeout(()=>{step<D2.length?turn():(rep.innerHTML='<button class="big" id="end">Voir mon score</button>',$('#end').onclick=()=>finish(1,['Le ton monte mais le dialogue tient : j’écoute, je reformule, je propose.','Insultes ou menaces : je rappelle le cadre, puis je mets fin à l’échange et je passe le relais à mon manager.','Danger : je m’éloigne, je rejoins un collègue et j’appelle le 17 ou le 112.']))},700);
+ }
+ turn();
+};
+
+/* ---------- MISSION 3 : chaîne d'alerte ---------- */
+const C3=[
+ ['Les secours','17 ou 112, si danger','Immédiatement : en cas d’agression ou de danger, on appelle les secours avant tout.'],
+ ['Mon manager','Mon premier relais','Dans l’heure : il vous met à l’abri, organise la suite et valide le signalement avec vous.'],
+ ['Direction Sûreté','Analyse et suites','Le jour même : elle décide des suites (rappel à l’ordre, plainte, prévention sur la résidence).'],
+ ['Les RH','Santé et droits','Sous 24 h si blessure ou choc : accident du travail, médecine du travail, soutien psychologique.'],
+ ['Mes collègues','Ceux du secteur','Dès que possible : ils peuvent témoigner et éviter d’être exposés à leur tour.']];
+GAMES[2]=()=>{
+ let n=0;
+ const order=[0,1,2,3,4].sort(()=>Math.random()-.5);
+ B.innerHTML=`<p class="brief">Vous venez d’être bousculé·e lors d’une visite et vous êtes à l’abri. <b>Touchez les interlocuteurs dans l’ordre</b> où vous devez les prévenir. Une erreur = une étoile en moins.</p>
+  <div class="chain">${C3.map((_,i)=>`<div class="slot" id="s${i}">${i+1}</div>`).join('')}</div>
+  <div class="pool">${order.map(k=>`<button class="who" data-k="${k}">${C3[k][0]}<small>${C3[k][1]}</small></button>`).join('')}</div>
+  <div class="fb" id="fb"></div><div id="nx"></div>`;
+ let missed=false;
+ B.querySelectorAll('.who').forEach(b=>b.onclick=()=>{
+  const k=+b.dataset.k,fb=$('#fb');
+  if(k===n){b.classList.add('used');const s=$('#s'+n);s.classList.add('full');s.textContent=C3[k][0];fb.className='fb ok';fb.textContent=C3[k][2];missed=false;n++;
+   if(n===5){$('#nx').innerHTML='<button class="big">Voir mon score</button>';$('#nx button').onclick=()=>finish(2,['1. Les secours (17 / 112) en cas de danger.','2. Mon manager, toujours, même pour une incivilité « légère ».','3. La Direction Sûreté Tranquillité, puis 4. les RH, puis 5. mes collègues du secteur.'])}}
+  else{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');if(!missed){lose();missed=true}fb.className='fb ko';fb.textContent='Pas encore : qui doit être prévenu en n°'+(n+1)+' ?'}
+ });
+};
+
+/* ---------- MISSION 4 : formulaire de signalement ---------- */
+const F4=[
+ ['Quand saisir le signalement ?',[['Dans les 24 heures',1,'Les faits sont encore précis, et le suivi démarre vite.'],['Quand j’aurai le temps, en fin de mois',0],['Seulement si l’incident se reproduit',0]]],
+ ['Date, heure et lieu',[['Mardi 10 h 15, hall du bâtiment B, résidence Les Tilleuls',1,'Précis et vérifiable.'],['Cette semaine, dans une de nos résidences',0],['Toujours au même endroit, comme d’habitude',0]]],
+ ['Propos tenus',[['Il était très agressif, comme toujours',0],['Il m’a menacé',0],['« Si ce n’est pas réglé demain, vous allez le regretter. »',1,'Les mots exacts, entre guillemets : c’est ce qui compte en cas de plainte.']]],
+ ['Témoins et conséquences',[['Aucune importance, ça arrive tout le temps',0],['Témoin : Mme Diallo (gardienne). Choc émotionnel, pas de blessure.',1,'Témoins nommés et conséquences décrites : votre dossier est complet.'],['Un voisin m’a dit qu’il est connu dans le quartier',0]]]];
+GAMES[3]=()=>{
+ B.innerHTML=`<p class="brief">Remplissez le signalement dans <b>ORFI</b>, l’outil de recueil des faits d’incivilités (appli smartphone ou web). Pour chaque champ, choisissez la formulation <b>factuelle</b>.</p>
+  <div class="form"><div class="form-top"><span>Nouveau signalement</span><span id="ff">0 / 4</span></div>
+  ${F4.map((f,i)=>`<div class="field ${i?'locked':''}" id="f${i}"><label>${f[0]}</label><div class="choices">${f[1].map((c,k)=>`<button class="ch" data-k="${k}">${c[0]}</button>`).join('')}</div><div class="why" id="w${i}"></div></div>`).join('')}
+  </div><div id="nx"></div><p class="note">Exemple fictif. Outil et délais à confirmer avec la procédure ICF Habitat.</p>`;
+ let filled=0;
+ F4.forEach((f,i)=>{let missed=false;
+  $('#f'+i).querySelectorAll('.ch').forEach(b=>b.onclick=()=>{
+   const c=f[1][+b.dataset.k];
+   if(c[1]){$('#f'+i).querySelectorAll('.ch').forEach(x=>x.disabled=true);b.classList.add('right');$('#w'+i).textContent=c[2];filled++;$('#ff').textContent=filled+' / 4';
+    if(i<3){const nf=$('#f'+(i+1));nf.classList.remove('locked');setTimeout(()=>nf.scrollIntoView({behavior:'smooth',block:'center'}),150)}
+    else{$('#nx').innerHTML='<button class="big alt">Envoyer le signalement</button>';$('#nx button').onclick=()=>finish(3,['Je signale dans les 24 h, dans ORFI (appli ou web).','Des faits, pas des jugements : date, lieu, propos exacts entre guillemets.','Je nomme les témoins et je décris les conséquences.','Blessure ou choc : je le déclare aussi aux RH (accident du travail).']);$('#nx button').scrollIntoView({behavior:'smooth',block:'center'})}}
+   else{b.classList.add('wrong');b.disabled=true;if(!missed){lose();missed=true}}
+  })});
+};
+
+/* ---------- FIN ---------- */
+function final(){
+ build();
+ const tot=st.stars.reduce((a,b)=>a+b,0);
+ const rank=tot>=11?'Expert des bons réflexes':tot>=8?'Pilier de l’équipe':'Bons réflexes acquis';
+ active=-1;$('#mK').textContent='Parcours terminé';$('#mT').textContent='Badge débloqué';$('#mLive').innerHTML='';
+ B.innerHTML=`<div class="result">
+  <svg class="badge" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="#00A3A1"/><circle cx="60" cy="60" r="46" fill="#0E2A47"/><path d="M60 28l24 9v18c0 16-10 28-24 34-14-6-24-18-24-34V37z" fill="#5FD0CE"/><path d="M48 59l8 8 16-17" fill="none" stroke="#0E2A47" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <h3>${rank}</h3><div class="stars sm" style="font-size:34px">${STAR.repeat(tot)}<i>${STAR.repeat(12-tot)}</i></div><p>${tot} étoiles sur 12 · ${st.xp} XP</p></div>
+  <div class="recap"><b>Votre mémo</b><ul>
+   <li><b style="display:inline;font-size:15px;font-family:inherit">Je gère</b> tant que le dialogue tient · <b style="display:inline;font-size:15px;font-family:inherit">je passe le relais</b> dès l’insulte ou la menace · <b style="display:inline;font-size:15px;font-family:inherit">je me protège</b> en cas de danger.</li>
+   <li>Secours (17 / 112) → manager → Direction Sûreté → RH → collègues.</li>
+   <li>Je signale dans ORFI sous 24 h, avec des faits précis.</li></ul></div>
+  <button class="big" id="again">Rejouer pour gagner plus d’étoiles</button>
+  <p class="note">Contenu de démonstration : procédure, interlocuteurs et délais à valider avec ICF Habitat.</p>`;
+ modal.classList.add('show');
+ $('#again').onclick=()=>{close()};
+}
+build();
+}
+</script>
+</body>
+</html>

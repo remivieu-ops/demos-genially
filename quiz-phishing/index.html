@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz interactif</title>
+<meta name="claude:search" content="Quiz interactif de deux pages dans le style des outils de vote en classe : une grande question, des tuiles de réponse colorées, puis la correction et la répartition des votes en barres. Thème cybersécurité et phishing, conçu pour être intégré en iframe dans un module LMS.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f4f5fb;color:#1b1d36;font:16px/1.5 Barlow,Arial,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 32px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.tag{background:#ffffff;border:1px solid #dfe2f0;border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px;color:#4a4f73}
+.prog{flex:1;max-width:260px;height:8px;background:#dfe2f0;border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;width:50%;background:#3b3fd8;border-radius:99px;transition:width .4s}
+.card{background:#ffffff;border-radius:20px;box-shadow:0 6px 24px rgba(27,29,54,.08);padding:28px 24px}
+.type{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:#3b3fd8;background:#ecedfd;border-radius:8px;padding:5px 10px;margin-bottom:14px}
+h1{font-size:clamp(24px,4vw,34px);line-height:1.15;margin:0 0 8px;font-weight:800}
+.hint{color:#5c6185;margin:0 0 22px;font-size:15px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opt{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:14px 16px;border:3px solid transparent;border-radius:14px;color:#ffffff;font:600 17px/1.3 Barlow,Arial,sans-serif;text-align:left;cursor:pointer;transition:transform .15s,opacity .2s,border-color .2s;overflow:hidden}
+.opt:hover{transform:translateY(-2px)}
+.opt:focus-visible{outline:3px solid #1b1d36;outline-offset:3px}
+.opt .k{flex:none;width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-weight:800}
+.opt .t{flex:1;position:relative;z-index:1}
+.opt .k{position:relative;z-index:1}
+.opt.sel{border-color:#1b1d36;box-shadow:0 0 0 3px #ffffff inset}
+.opt .bar{position:absolute;inset:0 auto 0 0;width:0;background:rgba(0,0,0,.18);transition:width .9s ease}
+.opt .pct{position:relative;z-index:1;font-weight:800;font-size:18px;display:none}
+.done .opt{cursor:default}.done .opt:hover{transform:none}
+.done .pct{display:block}
+.done .opt.wrong{opacity:.45}
+.opt .mark{position:relative;z-index:1;flex:none;width:28px;height:28px;border-radius:50%;background:#ffffff;color:#1a9e5c;display:none;place-items:center;font-weight:800}
+.done .opt.good .mark{display:grid}
+.c0{background:#3b3fd8}.c1{background:#e8457a}.c2{background:#f29c1f}.c3{background:#16a68a}
+.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}
+.votes{color:#5c6185;font-size:15px}
+.btn{min-height:48px;padding:0 26px;border:0;border-radius:12px;background:#1b1d36;color:#ffffff;font:700 17px Barlow,Arial,sans-serif;cursor:pointer}
+.btn:disabled{background:#c5c8dc;cursor:not-allowed}
+.btn:focus-visible{outline:3px solid #3b3fd8;outline-offset:3px}
+.fb{display:none;margin-top:20px;padding:16px 18px;border-radius:14px;font-size:16px}
+.fb.ok{display:block;background:#e3f6ec;color:#11603a}
+.fb.ko{display:block;background:#fde8ee;color:#8a1d40}
+.fb b{display:block;font-size:18px;margin-bottom:4px}
+.end{text-align:center;padding:12px 0}
+.score{font-size:64px;font-weight:800;color:#3b3fd8;line-height:1;margin:8px 0}
+.demo{margin-top:14px;font-size:13px;color:#7c80a0;text-align:center}
+</style>
+<div class="wrap">
+  <div class="top">
+    <span class="tag" id="step">Question 1 / 2</span>
+    <div class="prog" aria-hidden="true"><i id="bar"></i></div>
+  </div>
+  <div class="card" id="card"></div>
+  <p class="demo">Votes des autres participants simulés pour la démonstration</p>
+</div>
+<script>
+{
+  // ====== Contenu modifiable ======
+  const Q = [
+    {
+      type: "Choix unique",
+      q: "Vous recevez un e-mail de « votre banque » qui vous demande de confirmer vos identifiants via un lien. Que faites-vous ?",
+      hint: "Sélectionnez une seule réponse.",
+      multi: false,
+      opts: [
+        "Je clique pour vérifier si c'est vraiment ma banque",
+        "Je signale l'e-mail comme phishing sans cliquer",
+        "Je réponds à l'e-mail pour demander confirmation",
+        "Je transfère l'e-mail à mes collègues pour avoir leur avis"
+      ],
+      good: [1],
+      n: 100,
+      votes: [18, 61, 9, 12],
+      ok: "Le bon réflexe : ne jamais cliquer et signaler l'e-mail via le bouton prévu ou au service informatique.",
+      ko: "Une banque ne demande jamais vos identifiants par e-mail. Il faut signaler l'e-mail sans cliquer ni répondre."
+    },
+    {
+      type: "Choix multiple",
+      q: "Quels indices doivent vous alerter dans un e-mail suspect ?",
+      hint: "Plusieurs réponses possibles.",
+      multi: true,
+      opts: [
+        "Une adresse d'expéditeur qui ne correspond pas au nom affiché",
+        "Un ton urgent ou menaçant (« sous 24 h »)",
+        "Le logo officiel de l'entreprise",
+        "Un lien dont l'adresse réelle diffère du texte affiché"
+      ],
+      good: [0, 1, 3],
+      n: 87,
+      votes: [72, 68, 21, 64],
+      ok: "Expéditeur incohérent, urgence et lien trompeur sont les trois signaux classiques. Un logo, lui, se copie en deux secondes.",
+      ko: "Les signaux fiables : expéditeur incohérent, ton urgent et lien trompeur. Le logo ne prouve rien : il se copie facilement."
+    }
+  ];
+  // ================================
+
+  const card = document.getElementById('card');
+  const step = document.getElementById('step');
+  const bar = document.getElementById('bar');
+  let i = 0, score = 0, sel = [];
+
+  function render() {
+    const d = Q[i];
+    sel = [];
+    step.textContent = 'Question ' + (i + 1) + ' / ' + Q.length;
+    bar.style.width = ((i + 1) / Q.length * 100) + '%';
+    card.className = 'card';
+    card.innerHTML =
+      '<span class="type">' + d.type + '</span>' +
+      '<h1>' + d.q + '</h1><p class="hint">' + d.hint + '</p>' +
+      '<div class="opts">' + d.opts.map((o, k) =>
+        '<button class="opt c' + k + '" data-k="' + k + '" aria-pressed="false">' +
+        '<span class="bar"></span><span class="k">' + 'ABCD'[k] + '</span>' +
+        '<span class="t">' + o + '</span><span class="mark">✓</span><span class="pct"></span></button>').join('') +
+      '</div><div class="fb" id="fb"></div>' +
+      '<div class="foot"><span class="votes" id="votes">' + d.n + ' participants ont répondu</span>' +
+      '<button class="btn" id="go" disabled>Valider</button></div>';
+    card.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => pick(+b.dataset.k, b)));
+    document.getElementById('go').addEventListener('click', validate);
+  }
+
+  function pick(k, b) {
+    if (card.classList.contains('done')) return;
+    const d = Q[i];
+    if (d.multi) {
+      sel = sel.includes(k) ? sel.filter(x => x !== k) : sel.concat(k);
+    } else {
+      sel = [k];
+    }
+    card.querySelectorAll('.opt').forEach(o => {
+      const on = sel.includes(+o.dataset.k);
+      o.classList.toggle('sel', on);
+      o.setAttribute('aria-pressed', on);
+    });
+    document.getElementById('go').disabled = sel.length === 0;
+  }
+
+  function validate() {
+    const d = Q[i];
+    const right = sel.length === d.good.length && sel.every(x => d.good.includes(x));
+    if (right) score++;
+    const total = d.n;
+    card.classList.add('done');
+    card.querySelectorAll('.opt').forEach(o => {
+      const k = +o.dataset.k;
+      const p = Math.min(100, Math.round(d.votes[k] / total * 100));
+      o.classList.add(d.good.includes(k) ? 'good' : 'wrong');
+      o.querySelector('.pct').textContent = p + ' %';
+      requestAnimationFrame(() => { o.querySelector('.bar').style.width = p + '%'; });
+    });
+    const fb = document.getElementById('fb');
+    fb.className = 'fb ' + (right ? 'ok' : 'ko');
+    fb.innerHTML = '<b>' + (right ? 'Bonne réponse !' : 'Pas tout à fait…') + '</b>' + (right ? d.ok : d.ko);
+    document.getElementById('votes').textContent = (total + 1) + ' participants ont répondu (vous inclus)';
+    const go = document.getElementById('go');
+    go.textContent = i < Q.length - 1 ? 'Question suivante →' : 'Voir mon résultat';
+    go.removeEventListener('click', validate);
+    go.addEventListener('click', next);
+  }
+
+  function next() {
+    i++;
+    if (i < Q.length) { render(); return; }
+    step.textContent = 'Terminé';
+    bar.style.width = '100%';
+    card.className = 'card';
+    card.innerHTML = '<div class="end"><span class="type">Résultat</span>' +
+      '<div class="score">' + score + ' / ' + Q.length + '</div>' +
+      '<h1>' + (score === Q.length ? 'Parfait, vous savez repérer un phishing !' : 'Bien essayé, revoyez les points clés ci-dessus.') + '</h1>' +
+      '<p class="hint">Retenez : ne cliquez pas, vérifiez l\'expéditeur, signalez.</p>' +
+      '<button class="btn" id="again">Recommencer</button></div>';
+    document.getElementById('again').addEventListener('click', () => { i = 0; score = 0; render(); });
+  }
+
+  render();
+}
+</script>
+</body>
+</html>

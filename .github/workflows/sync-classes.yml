@@ -1,0 +1,69 @@
+name: Sync classes 360Learning
+
+on:
+  schedule:
+    - cron: '17 * * * *'   # toutes les heures (UTC)
+  workflow_dispatch:        # bouton "Run workflow" pour une synchro manuelle
+
+permissions:
+  contents: write
+  actions: write            # pour relancer le déploiement GitHub Pages
+
+concurrency:
+  group: sync-classes
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Vérifier la configuration
+        id: cfg
+        env:
+          HAS_ID: ${{ secrets.L360_CLIENT_ID != '' }}
+          HAS_SECRET: ${{ secrets.L360_CLIENT_SECRET != '' }}
+        run: |
+          if [ "$HAS_ID" = "true" ] && [ "$HAS_SECRET" = "true" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Secrets L360_CLIENT_ID / L360_CLIENT_SECRET absents : synchro ignorée (le calendrier reste en données de démo)."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.ok == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.cfg.outputs.ok == 'true'
+        with:
+          node-version: '20'
+
+      - name: Récupérer les classes via l'API 360Learning
+        if: steps.cfg.outputs.ok == 'true'
+        env:
+          L360_CLIENT_ID: ${{ secrets.L360_CLIENT_ID }}
+          L360_CLIENT_SECRET: ${{ secrets.L360_CLIENT_SECRET }}
+          L360_GROUP_ID: ${{ vars.L360_GROUP_ID }}
+          OUTPUT_FILE: calendrier-classes/classes.json
+          PAST_DAYS: '30'
+          INCLUDE_VIRTUAL_LINKS: 'false'
+          INCLUDE_REGISTRATIONS: 'true'
+        run: node calendrier-classes/sync-classes.mjs
+
+      - name: Publier si changement
+        if: steps.cfg.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "sync-bot"
+          git config user.email "sync-bot@users.noreply.github.com"
+          if git ls-files --error-unmatch calendrier-classes/classes.json >/dev/null 2>&1 \
+             && git diff --quiet -I '"generatedAt"' -- calendrier-classes/classes.json; then
+            echo "Aucun changement de créneau."
+          else
+            git add calendrier-classes/classes.json
+            git commit -m "Sync classes 360Learning $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git push
+            # Un push fait avec GITHUB_TOKEN ne déclenche pas deploy.yml : on le lance explicitement
+            gh workflow run deploy.yml --ref main
+          fi

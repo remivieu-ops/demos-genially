@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendrier des classes</title>
+</head>
+<body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+  /* Couleurs en dur (pas de variables CSS) pour rester compatible avec les LMS */
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #ffffff; font-family: 'Barlow', Arial, sans-serif; color: #1c1d21; }
+  .cal { max-width: 1100px; margin: 0 auto; padding: 24px 20px 16px; }
+  .cal-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 18px; }
+  .cal-title { font-family: 'Barlow Condensed', 'Barlow', Arial, sans-serif; font-weight: 700; font-size: 30px; letter-spacing: .3px; margin: 0; flex: 1 1 auto; text-transform: uppercase; }
+  .cal-month { font-size: 20px; font-weight: 600; min-width: 170px; text-transform: capitalize; }
+  .btn { font-family: inherit; font-size: 14px; font-weight: 600; border: 1px solid #d9dbe1; background: #ffffff; color: #1c1d21; border-radius: 8px; padding: 7px 12px; cursor: pointer; line-height: 1.2; }
+  .btn:hover { background: #f3f4f6; }
+  .btn-icon { width: 34px; padding: 7px 0; text-align: center; }
+  .seg { display: inline-flex; border: 1px solid #d9dbe1; border-radius: 8px; overflow: hidden; }
+  .seg button { font-family: inherit; font-size: 14px; font-weight: 600; border: 0; background: #ffffff; color: #4b5060; padding: 7px 12px; cursor: pointer; }
+  .seg button + button { border-left: 1px solid #d9dbe1; }
+  .seg button.on { background: #1c1d21; color: #ffffff; }
+  .nav { display: flex; align-items: center; gap: 8px; }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .legend { display: flex; gap: 14px; font-size: 13px; color: #4b5060; margin-left: auto; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+
+  /* Vue mois */
+  .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border: 1px solid #e6e7eb; border-radius: 12px; overflow: hidden; }
+  .dow { background: #f7f7f9; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: #6b7080; padding: 10px 8px; border-bottom: 1px solid #e6e7eb; }
+  .day { min-width: 0; min-height: 112px; padding: 6px; border-right: 1px solid #eeeff2; border-bottom: 1px solid #eeeff2; background: #ffffff; }
+  .day:nth-child(7n) { border-right: 0; }
+  .day.out { background: #fafafb; }
+  .day.out .num { color: #b3b6c0; }
+  .num { font-size: 13px; font-weight: 600; color: #4b5060; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; margin-bottom: 4px; }
+  .day.today .num { background: #e8433a; color: #ffffff; }
+  .ev { display: block; width: 100%; text-align: left; font-family: inherit; font-size: 12.5px; font-weight: 600; line-height: 1.25; border: 0; border-radius: 6px; padding: 4px 6px; margin-bottom: 3px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ev .t { font-weight: 500; opacity: .85; margin-right: 4px; }
+  .ev.v { background: #e9e6fd; color: #3b2a9e; }
+  .ev.p { background: #ddf3ea; color: #0f5a3f; }
+  .ev.past { opacity: .5; }
+  .ev:hover { filter: brightness(.96); }
+  .more { font-size: 12px; font-weight: 600; color: #4b5060; background: none; border: 0; padding: 2px 6px; cursor: pointer; font-family: inherit; }
+
+  /* Vue liste */
+  .list { border: 1px solid #e6e7eb; border-radius: 12px; overflow: hidden; }
+  .list-day { padding: 10px 16px; background: #f7f7f9; font-size: 13px; font-weight: 700; color: #4b5060; text-transform: capitalize; border-bottom: 1px solid #e6e7eb; }
+  .row { display: flex; gap: 14px; align-items: center; width: 100%; padding: 12px 16px; border: 0; border-bottom: 1px solid #eeeff2; background: #ffffff; text-align: left; font-family: inherit; cursor: pointer; }
+  .row:hover { background: #fafafb; }
+  .row-time { width: 104px; flex: 0 0 auto; font-size: 14px; font-weight: 600; color: #1c1d21; }
+  .row-bar { width: 4px; align-self: stretch; border-radius: 4px; flex: 0 0 auto; }
+  .row-main { flex: 1 1 auto; min-width: 0; }
+  .row-title { font-size: 15px; font-weight: 600; color: #1c1d21; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row-sub { font-size: 13px; color: #6b7080; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tag { flex: 0 0 auto; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 10px; }
+  .tag.v { background: #e9e6fd; color: #3b2a9e; }
+  .tag.p { background: #ddf3ea; color: #0f5a3f; }
+  .tag.full { background: #fde4e2; color: #a2231b; }
+  .empty { padding: 40px 16px; text-align: center; color: #6b7080; font-size: 15px; }
+
+  .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 10px; font-size: 12px; color: #8a8f9c; }
+  .demo { background: #fff4d6; color: #7a5200; font-weight: 700; border-radius: 999px; padding: 2px 10px; }
+
+  /* Fenêtre de détail */
+  .modal-bg { position: fixed; inset: 0; background: rgba(20, 21, 26, .45); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
+  .modal-bg.open { display: flex; }
+  .modal { background: #ffffff; border-radius: 14px; width: 100%; max-width: 480px; padding: 22px 22px 18px; box-shadow: 0 20px 50px rgba(0, 0, 0, .2); max-height: 90vh; overflow: auto; }
+  .modal h3 { margin: 8px 0 4px; font-size: 21px; line-height: 1.25; }
+  .modal .cls { font-size: 14px; color: #6b7080; margin-bottom: 14px; }
+  .info { display: flex; gap: 10px; font-size: 14.5px; padding: 8px 0; border-top: 1px solid #f0f1f4; line-height: 1.4; }
+  .info b { width: 92px; flex: 0 0 auto; color: #6b7080; font-weight: 600; }
+  .info a { color: #2a5bd7; word-break: break-word; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+  .btn-primary { background: #1c1d21; border-color: #1c1d21; color: #ffffff; }
+  .btn-primary:hover { background: #33353c; }
+
+  @media (max-width: 700px) {
+    .cal { padding: 16px 12px; }
+    .cal-title { font-size: 24px; flex-basis: 100%; }
+    .legend { margin-left: 0; }
+    .row { gap: 10px; padding: 12px; }
+    .row-time { width: 70px; font-size: 13px; }
+    .row-title, .row-sub { white-space: normal; }
+    .tag { padding: 3px 8px; }
+  }
+</style>
+
+<div class="cal" id="cal">
+  <div class="cal-head">
+    <h2 class="cal-title" id="calTitle">Calendrier des classes</h2>
+    <div class="nav">
+      <button class="btn btn-icon" id="prev" aria-label="Mois précédent">‹</button>
+      <button class="btn" id="today">Aujourd'hui</button>
+      <button class="btn btn-icon" id="next" aria-label="Mois suivant">›</button>
+      <span class="cal-month" id="monthLabel"></span>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="seg" id="viewSeg">
+      <button data-view="month" class="on">Mois</button>
+      <button data-view="list">Liste</button>
+    </div>
+    <div class="seg" id="typeSeg">
+      <button data-type="all" class="on">Toutes</button>
+      <button data-type="p">Présentiel</button>
+      <button data-type="v">Virtuel</button>
+    </div>
+    <div class="legend">
+      <span><span class="dot" style="background:#0f9d6b"></span>Présentiel</span>
+      <span><span class="dot" style="background:#5b43e0"></span>Classe virtuelle</span>
+    </div>
+  </div>
+
+  <div id="view"></div>
+
+  <div class="foot">
+    <span id="updated"></span>
+    <span id="demoBadge"></span>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalBg" role="dialog" aria-modal="true">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script>
+(function () {
+  /* ====================== CONFIGURATION ====================== */
+  var CONFIG = {
+    title: 'Calendrier des classes',
+    dataUrl: 'classes.json',          // fichier généré par sync-classes.mjs (même dossier)
+    displayTimeZone: 'Europe/Paris',  // fuseau d'affichage
+    locale: 'fr-FR',
+    maxPerDay: 3,                     // au-delà : "+N autres"
+    refreshMinutes: 15,               // relecture du JSON pendant que la page est ouverte
+    platformUrl: ''                   // ex. https://monlms.360learning.com — ajoute un bouton "Voir sur la plateforme"
+  };
+  /* =========================================================== */
+
+  var state = { events: [], cursor: startOfMonth(new Date()), view: window.innerWidth < 640 ? 'list' : 'month', type: 'all', demo: false, generatedAt: null };
+  var $ = function (id) { return document.getElementById(id); };
+  document.getElementById('calTitle').textContent = CONFIG.title;
+
+  function startOfMonth(d) { return new Date(d.getFullYear(), d.getMonth(), 1); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  // Clé AAAA-MM-JJ d'une date dans le fuseau d'affichage
+  var keyFmt = new Intl.DateTimeFormat('en-CA', { timeZone: CONFIG.displayTimeZone, year: 'numeric', month: '2-digit', day: '2-digit' });
+  function dayKey(date) { return keyFmt.format(date); }
+  function localKey(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function fmtTime(date) { return date.toLocaleTimeString(CONFIG.locale, { timeZone: CONFIG.displayTimeZone, hour: '2-digit', minute: '2-digit' }); }
+  function fmtLongDate(date) { return date.toLocaleDateString(CONFIG.locale, { timeZone: CONFIG.displayTimeZone, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
+
+  function normalize(e) {
+    var ev = Object.assign({}, e);
+    ev._start = new Date(e.start);
+    ev._end = new Date(e.end);
+    ev._type = e.virtual ? 'v' : 'p';
+    ev._past = ev._end < new Date();
+    ev._remaining = (e.maxCapacity != null && e.registeredCount != null) ? Math.max(0, e.maxCapacity - e.registeredCount) : null;
+    return ev;
+  }
+
+  function filtered() {
+    return state.events.filter(function (e) { return state.type === 'all' || e._type === state.type; });
+  }
+
+  /* ---------- Rendu : mois ---------- */
+  function renderMonth() {
+    var c = state.cursor;
+    var first = new Date(c.getFullYear(), c.getMonth(), 1);
+    var offset = (first.getDay() + 6) % 7; // lundi = 0
+    var gridStart = new Date(first); gridStart.setDate(1 - offset);
+    var weeks = Math.ceil((offset + new Date(c.getFullYear(), c.getMonth() + 1, 0).getDate()) / 7);
+    var byDay = {};
+    filtered().forEach(function (e) { var k = dayKey(e._start); (byDay[k] = byDay[k] || []).push(e); });
+    var todayKey = dayKey(new Date());
+
+    var html = '<div class="grid">';
+    ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].forEach(function (d) { html += '<div class="dow">' + d + '</div>'; });
+    for (var i = 0; i < weeks * 7; i++) {
+      var d = new Date(gridStart); d.setDate(gridStart.getDate() + i);
+      var k = localKey(d);
+      var cls = 'day' + (d.getMonth() !== c.getMonth() ? ' out' : '') + (k === todayKey ? ' today' : '');
+      var evs = byDay[k] || [];
+      html += '<div class="' + cls + '"><span class="num">' + d.getDate() + '</span>';
+      evs.slice(0, CONFIG.maxPerDay).forEach(function (e) {
+        html += '<button class="ev ' + e._type + (e._past ? ' past' : '') + '" data-id="' + esc(e.id) + '" title="' + esc(e.title) + '"><span class="t">' + fmtTime(e._start) + '</span>' + esc(e.title) + '</button>';
+      });
+      if (evs.length > CONFIG.maxPerDay) html += '<button class="more" data-day="' + k + '">+' + (evs.length - CONFIG.maxPerDay) + ' autre' + (evs.length - CONFIG.maxPerDay > 1 ? 's' : '') + '</button>';
+      html += '</div>';
+    }
+    return html + '</div>';
+  }
+
+  /* ---------- Rendu : liste (mois affiché) ---------- */
+  function renderList() {
+    var c = state.cursor;
+    var evs = filtered().filter(function (e) {
+      var k = dayKey(e._start);
+      return k.slice(0, 7) === localKey(c).slice(0, 7);
+    });
+    if (!evs.length) return '<div class="list"><div class="empty">Aucune classe programmée ce mois-ci.</div></div>';
+    var html = '<div class="list">', last = '';
+    evs.forEach(function (e) {
+      var k = dayKey(e._start);
+      if (k !== last) { html += '<div class="list-day">' + esc(fmtLongDate(e._start)) + '</div>'; last = k; }
+      var full = e._remaining === 0;
+      var sub = [e.classroomName && e.classroomName !== e.title ? e.classroomName : null, !e.virtual && e.location ? e.location : null].filter(Boolean).join(' · ');
+      html += '<button class="row" data-id="' + esc(e.id) + '" style="' + (e._past ? 'opacity:.55' : '') + '">' +
+        '<span class="row-time">' + fmtTime(e._start) + ' – ' + fmtTime(e._end) + '</span>' +
+        '<span class="row-bar" style="background:' + (e.virtual ? '#5b43e0' : '#0f9d6b') + '"></span>' +
+        '<span class="row-main"><div class="row-title">' + esc(e.title) + '</div>' + (sub ? '<div class="row-sub">' + esc(sub) + '</div>' : '') + '</span>' +
+        (full ? '<span class="tag full">Complet</span>' : (e._remaining != null ? '<span class="tag ' + e._type + '">' + e._remaining + ' place' + (e._remaining > 1 ? 's' : '') + '</span>' : '<span class="tag ' + e._type + '">' + (e.virtual ? 'Virtuel' : 'Présentiel') + '</span>')) +
+        '</button>';
+    });
+    return html + '</div>';
+  }
+
+  function render() {
+    $('monthLabel').textContent = state.cursor.toLocaleDateString(CONFIG.locale, { month: 'long', year: 'numeric' });
+    $('view').innerHTML = state.view === 'month' ? renderMonth() : renderList();
+    document.querySelectorAll('#viewSeg button').forEach(function (b) { b.classList.toggle('on', b.dataset.view === state.view); });
+    document.querySelectorAll('#typeSeg button').forEach(function (b) { b.classList.toggle('on', b.dataset.type === state.type); });
+    $('updated').textContent = state.generatedAt ? 'Synchronisé avec 360Learning le ' + new Date(state.generatedAt).toLocaleString(CONFIG.locale, { timeZone: CONFIG.displayTimeZone, dateStyle: 'short', timeStyle: 'short' }) : '';
+    $('demoBadge').innerHTML = state.demo ? '<span class="demo">Données de démonstration</span>' : '';
+  }
+
+  /* ---------- Détail ---------- */
+  function openDetail(id) {
+    var e = state.events.find(function (x) { return x.id === id; });
+    if (!e) return;
+    var sameDay = dayKey(e._start) === dayKey(e._end);
+    var when = fmtLongDate(e._start) + '<br>' + fmtTime(e._start) + ' – ' + (sameDay ? '' : fmtLongDate(e._end) + ' ') + fmtTime(e._end);
+    if (e.timezone && e.timezone !== CONFIG.displayTimeZone) when += '<br><span style="color:#8a8f9c;font-size:13px">Heure de ' + esc(CONFIG.displayTimeZone.split('/').pop()) + ' (créneau saisi en ' + esc(e.timezone) + ')</span>';
+    var loc = '';
+    if (e.location) {
+      loc = /^https?:\/\//i.test(e.location)
+        ? '<a href="' + esc(e.location) + '" target="_blank" rel="noopener">Rejoindre la session</a>'
+        : esc(e.location) + '<br><a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(e.location) + '" target="_blank" rel="noopener">Voir sur la carte</a>';
+    } else if (e.virtual) {
+      loc = 'Le lien de connexion est envoyé aux inscrits' + (e.webinarProvider ? ' (' + esc(e.webinarProvider) + ')' : '');
+    }
+    var seats = '';
+    if (e.maxCapacity != null) seats = e._remaining != null ? (e._remaining === 0 ? 'Complet' : e._remaining + ' place' + (e._remaining > 1 ? 's' : '') + ' restante' + (e._remaining > 1 ? 's' : '') + ' sur ' + e.maxCapacity) : e.maxCapacity + ' participants max.';
+    var reg = e.selfRegistration ? 'Ouverte' + (e.registrationCutoff ? " jusqu'au " + new Date(e.registrationCutoff).toLocaleDateString(CONFIG.locale, { timeZone: CONFIG.displayTimeZone, day: 'numeric', month: 'long' }) : '') : 'Sur affectation';
+
+    var rows = [['Quand', when], ['Format', e.virtual ? 'Classe virtuelle' : 'Présentiel'], ['Lieu', loc], ['Durée', e.durationHours ? String(e.durationHours).replace('.', ',') + ' h' : ''], ['Places', seats], ['Inscription', reg]];
+    $('modal').innerHTML =
+      '<span class="tag ' + e._type + '">' + (e.virtual ? 'Classe virtuelle' : 'Présentiel') + '</span>' +
+      '<h3>' + esc(e.title) + '</h3>' +
+      (e.classroomName && e.classroomName !== e.title ? '<div class="cls">' + esc(e.classroomName) + '</div>' : '<div class="cls"></div>') +
+      rows.filter(function (r) { return r[1]; }).map(function (r) { return '<div class="info"><b>' + r[0] + '</b><span>' + r[1] + '</span></div>'; }).join('') +
+      '<div class="modal-actions">' +
+        '<button class="btn" id="icsBtn">Ajouter à mon agenda</button>' +
+        (CONFIG.platformUrl ? '<a class="btn btn-primary" style="text-decoration:none" href="' + esc(CONFIG.platformUrl) + '" target="_top">Voir sur la plateforme</a>' : '') +
+        '<button class="btn' + (CONFIG.platformUrl ? '' : ' btn-primary') + '" id="closeBtn">Fermer</button>' +
+      '</div>';
+    $('modalBg').classList.add('open');
+    $('closeBtn').onclick = closeDetail;
+    $('icsBtn').onclick = function () { downloadIcs(e); };
+  }
+  function closeDetail() { $('modalBg').classList.remove('open'); }
+
+  function downloadIcs(e) {
+    var f = function (d) { return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); };
+    var t = function (s) { return String(s || '').replace(/[\\,;]/g, '\\$&').replace(/\n/g, '\\n'); };
+    var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Calendrier classes 360Learning//FR', 'BEGIN:VEVENT',
+      'UID:' + e.id + '@360learning-calendar', 'DTSTAMP:' + f(new Date()), 'DTSTART:' + f(e._start), 'DTEND:' + f(e._end),
+      'SUMMARY:' + t(e.title), 'LOCATION:' + t(e.location || (e.virtual ? 'Classe virtuelle' : '')),
+      'DESCRIPTION:' + t(e.classroomName), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+    a.download = (e.title || 'classe').replace(/[^\w\- ]+/g, '').trim().slice(0, 60) + '.ics';
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  /* ---------- Données de démo (si classes.json est absent) ---------- */
+  function demoEvents() {
+    var now = new Date(), y = now.getFullYear(), m = now.getMonth();
+    var sample = [
+      [2, 9, 3, 'Accueil des nouveaux collaborateurs', 'Parcours Onboarding', false, '12 rue de la Paix, 75002 Paris', 12, 9],
+      [4, 14, 2, 'Les fondamentaux du management', 'Manager au quotidien', true, null, 20, 14],
+      [8, 10, 1.5, 'Atelier feedback', 'Manager au quotidien', true, null, 15, 15],
+      [11, 9, 7, 'Sécurité sur site — habilitation', 'Sécurité & prévention', false, '4 allée des Chênes, 69007 Lyon', 10, 6],
+      [11, 14, 2, 'Prise en main de l\'outil CRM', 'Outils commerciaux', true, null, 30, 11],
+      [16, 9, 3, 'Gestes et postures', 'Sécurité & prévention', false, '4 allée des Chênes, 69007 Lyon', 8, 8],
+      [18, 11, 1, 'Q&R avec la direction', 'Vie de l\'entreprise', true, null, null, null],
+      [22, 14, 3, 'Techniques de négociation', 'Outils commerciaux', false, '12 rue de la Paix, 75002 Paris', 14, 5],
+      [25, 10, 2, 'Accueil des nouveaux collaborateurs', 'Parcours Onboarding', true, null, 25, 3]
+    ];
+    var out = [];
+    [-1, 0, 1].forEach(function (mo) {
+      sample.forEach(function (s, i) {
+        var start = new Date(y, m + mo, s[0], s[1], 0);
+        var end = new Date(start.getTime() + s[2] * 3600000);
+        out.push({ id: 'demo-' + mo + '-' + i, classroomName: s[4], title: s[3], start: start.toISOString(), end: end.toISOString(), timezone: 'Europe/Paris', virtual: s[5], location: s[6], webinarProvider: s[5] ? 'Microsoft Teams' : null, durationHours: s[2], maxCapacity: s[7], registeredCount: s[8], selfRegistration: true, registrationCutoff: new Date(start.getTime() - 2 * 86400000).toISOString() });
+      });
+    });
+    return out;
+  }
+
+  /* ---------- Chargement ---------- */
+  function load() {
+    return fetch(CONFIG.dataUrl + (CONFIG.dataUrl.indexOf('?') > -1 ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (data) { state.events = (data.events || []).map(normalize); state.generatedAt = data.generatedAt; state.demo = false; })
+      .catch(function () { if (!state.events.length || state.demo) { state.events = demoEvents().map(normalize); state.demo = true; state.generatedAt = null; } })
+      .then(function () { state.events.sort(function (a, b) { return a._start - b._start; }); render(); });
+  }
+
+  /* ---------- Événements ---------- */
+  $('prev').onclick = function () { state.cursor = new Date(state.cursor.getFullYear(), state.cursor.getMonth() - 1, 1); render(); };
+  $('next').onclick = function () { state.cursor = new Date(state.cursor.getFullYear(), state.cursor.getMonth() + 1, 1); render(); };
+  $('today').onclick = function () { state.cursor = startOfMonth(new Date()); render(); };
+  $('viewSeg').onclick = function (ev) { var b = ev.target.closest('button'); if (b) { state.view = b.dataset.view; render(); } };
+  $('typeSeg').onclick = function (ev) { var b = ev.target.closest('button'); if (b) { state.type = b.dataset.type; render(); } };
+  $('view').onclick = function (ev) {
+    var b = ev.target.closest('[data-id]'); if (b) return openDetail(b.dataset.id);
+    var m = ev.target.closest('.more'); if (m) { state.view = 'list'; render(); }
+  };
+  $('modalBg').onclick = function (ev) { if (ev.target === $('modalBg')) closeDetail(); };
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeDetail(); });
+
+  load();
+  if (CONFIG.refreshMinutes) setInterval(load, CONFIG.refreshMinutes * 60000);
+})();
+</script>
+</body>
+</html>
